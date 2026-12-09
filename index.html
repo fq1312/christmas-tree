@@ -82,6 +82,24 @@ body.mode-warm .garland{stroke:#ffcc65}
 @media(max-height:720px){.scene{height:65dvh;top:44%}.header{top:max(12px,env(safe-area-inset-top))}.kicker{font-size:8px}h1{font-size:21px}.gifts{bottom:20%}.ground-glow{bottom:19%}.controls{bottom:calc(max(28px,env(safe-area-inset-bottom)) + 17px);gap:6px}.action{min-height:51px;border-radius:14px}.action .ico{font-size:17px}}
 @media(min-width:700px){.scene{height:68dvh}.controls{width:420px}.gifts{bottom:19%}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+
+/* 圣诞祝福墙 */
+#wallModal{z-index:45}
+#wallModal .panel{width:min(92vw,460px);max-height:min(78dvh,680px);display:flex;flex-direction:column;text-align:left;padding:22px 18px 16px}
+.wall-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.wall-heading h2{margin:0}
+.wall-count{color:#d8c18a;font:11px Arial,sans-serif;white-space:nowrap}
+.wall-list{overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;min-height:90px;padding:5px 2px 12px}
+.wish-card{border:1px solid #f6dda44a;border-radius:15px;padding:12px 14px;background:linear-gradient(145deg,#ffffff12,#ffffff06);box-shadow:inset 0 1px 0 #ffffff18}
+.wish-card p{margin:0;color:#fff0c7;font-size:14px;line-height:1.75;overflow-wrap:anywhere}
+.wish-card time{display:block;margin-top:7px;color:#a9beb1;font:10px Arial,sans-serif;letter-spacing:.5px}
+.wall-empty,.wall-status{color:#c2d1c5;text-align:center;font-size:12px;line-height:1.8;padding:22px 8px}
+.wall-footer{display:flex;justify-content:center;gap:10px;padding-top:10px;border-top:1px solid #f6dda433}
+.wall-footer button{border:1px solid #f3d58a66;border-radius:13px;padding:10px 18px;color:#ffe9b8;background:#ffffff12}
+.wall-footer button.primary{background:linear-gradient(135deg,#d7aa54,#8f642b);color:#1b2119;border:0;font-weight:600}
+#wallBtn{grid-column:auto}
+@media(max-height:720px){#wallModal .panel{max-height:82dvh;padding:17px 15px 12px}.wall-list{gap:7px}.wish-card{padding:9px 11px}}
+
 </style>
 </head>
 <body class="mode-warm">
@@ -133,19 +151,47 @@ body.mode-warm .garland{stroke:#ffcc65}
   <canvas id="fireworks"></canvas>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="panel"><h2 id="modalTitle">圣诞心愿</h2><p id="modalCopy">写下一句祝福，让它在这个冬夜闪闪发光。</p><div id="wishInputWrap"><input id="wishInput" maxlength="36" placeholder="输入你的圣诞祝福…" autocomplete="off"></div><div class="panel-actions"><button id="closeModal">稍后再说</button><button class="primary" id="confirmModal">点亮心愿</button></div></div>
+    <div class="panel"><h2 id="modalTitle">圣诞心愿</h2><p id="modalCopy">匿名写下一句祝福，让它在这个冬夜闪闪发光。</p><div id="wishInputWrap"><input id="wishInput" maxlength="100" placeholder="匿名写下一句圣诞祝福…" autocomplete="off"></div><div class="panel-actions"><button id="closeModal">稍后再说</button><button class="primary" id="confirmModal">点亮心愿</button></div></div>
   </div>
+
+  <div class="modal" id="wallModal" role="dialog" aria-modal="true" aria-labelledby="wallTitle">
+    <div class="panel">
+      <div class="wall-heading">
+        <h2 id="wallTitle">圣诞祝福墙</h2>
+        <span class="wall-count" id="wallCount">正在加载…</span>
+      </div>
+      <p style="margin:4px 0 12px">把温暖留在这个冬天，看看大家送来的圣诞祝福。</p>
+      <div class="wall-list" id="wallList" aria-live="polite">
+        <div class="wall-status">正在连接祝福墙…</div>
+      </div>
+      <div class="wall-footer">
+        <button id="refreshWallBtn" type="button">刷新祝福</button>
+        <button class="primary" id="closeWallBtn" type="button">返回圣诞树</button>
+      </div>
+    </div>
+  </div>
+
   <div class="controls" aria-label="圣诞树互动功能">
     <button class="action" id="giftBtn"><span class="ico">🎁</span><span>拆礼物</span></button>
     <button class="action" id="lightBtn"><span class="ico">💡</span><span>灯光模式</span></button>
     <button class="action active" id="snowBtn"><span class="ico">❄️</span><span>飘雪中</span></button>
     <button class="action" id="wishBtn"><span class="ico">💌</span><span>写祝福</span></button>
+    <button class="action" id="wallBtn"><span class="ico">📜</span><span>祝福墙</span></button>
     <button class="action" id="fireBtn"><span class="ico">🎆</span><span>放烟花</span></button>
     <button class="action" id="starBtn"><span class="ico">⭐</span><span>点亮星星</span></button>
     <button class="action" id="musicBtn"><span class="ico">♫</span><span>播放音乐</span></button>
   </div>
   <footer class="footer">✦ WISH YOU JOY & WONDER ✦<span class="hint">点按下方按钮，开启圣诞惊喜</span></footer>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  // ===== Supabase 配置：部署前替换为自己的 Project URL 和 anon public key =====
+  // 只能填写 anon/public key，严禁填写 service_role key。
+  window.CHRISTMAS_SUPABASE_URL = "YOUR_SUPABASE_URL";
+  window.CHRISTMAS_SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+</script>
+
 <script>
 (() => {
   const $ = s => document.querySelector(s);
@@ -170,10 +216,152 @@ body.mode-warm .garland{stroke:#ffcc65}
   $('#snowBtn').addEventListener('click',()=>{snowLevel=(snowLevel+1)%3;setSnow(snowLevel);const labels=['已关闭飘雪','轻柔飘雪','大雪纷飞'];$('#snowBtn').querySelector('span:last-child').textContent=['雪已关闭','飘雪中','大雪模式'][snowLevel];$('#snowBtn').classList.toggle('active',snowLevel!==0);toast(labels[snowLevel])});
   // 祝福弹窗
   const modal=$('#modal'),input=$('#wishInput'),wishWrap=$('#wishInputWrap');let modalMode='wish';
-  function openModal(mode){modalMode=mode;modal.classList.add('show');if(mode==='wish'){$('#modalTitle').textContent='写下圣诞心愿';$('#modalCopy').textContent='写下一句祝福，让它在这个冬夜闪闪发光。';wishWrap.style.display='block';$('#confirmModal').textContent='点亮心愿';input.value='';setTimeout(()=>input.focus(),120)}else{$('#modalTitle').textContent='圣诞祝福';$('#modalCopy').textContent='';wishWrap.style.display='none';$('#confirmModal').textContent='收下祝福'}}
+  function openModal(mode){modalMode=mode;modal.classList.add('show');if(mode==='wish'){$('#modalTitle').textContent='写下圣诞心愿';$('#modalCopy').textContent='匿名写下一句祝福，让它在这个冬夜闪闪发光。';wishWrap.style.display='block';$('#confirmModal').textContent='点亮心愿';input.value='';setTimeout(()=>input.focus(),120)}else{$('#modalTitle').textContent='圣诞祝福';$('#modalCopy').textContent='';wishWrap.style.display='none';$('#confirmModal').textContent='收下祝福'}}
   function closeModal(){modal.classList.remove('show')}
   $('#wishBtn').addEventListener('click',()=>openModal('wish'));$('#closeModal').addEventListener('click',closeModal);
-  $('#confirmModal').addEventListener('click',()=>{if(modalMode==='wish'){const value=input.value.trim();if(!value){input.focus();return}closeModal();toast('✨ '+value);const h=$('.subtitle');h.textContent=value;h.style.color='#ffe6a8';setTimeout(()=>{h.textContent='愿每一份期待，都有温暖回应';h.style.color=''},6500);sparkle(innerWidth/2,innerHeight*.28,'#ffe19a')}else closeModal()});
+  // ===== 云端祝福：Supabase =====
+  const SUPABASE_URL = window.CHRISTMAS_SUPABASE_URL;
+  const SUPABASE_ANON_KEY = window.CHRISTMAS_SUPABASE_ANON_KEY;
+  const supabaseReady = !!(window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY &&
+    !SUPABASE_URL.includes('YOUR_SUPABASE') && !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE'));
+  const db = supabaseReady ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+  const wallModal = $('#wallModal'), wallList = $('#wallList'), wallCount = $('#wallCount');
+  let latestWishes = [], realtimeChannel = null, wishDisplayTimer = null;
+
+  function showWishOnTree(content) {
+    const subtitle = $('.subtitle');
+    clearTimeout(wishDisplayTimer);
+    subtitle.textContent = '💌 ' + content;
+    subtitle.style.color = '#ffe6a8';
+    subtitle.style.textShadow = '0 0 16px #f5d58a';
+    sparkle(innerWidth / 2, innerHeight * .28, '#ffe19a');
+    wishDisplayTimer = setTimeout(() => {
+      subtitle.textContent = '愿每一份期待，都有温暖回应';
+      subtitle.style.color = '';
+      subtitle.style.textShadow = '';
+    }, 9000);
+  }
+
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, ch => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[ch]));
+  }
+
+  function formatWishTime(value) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    return date.toLocaleString('zh-CN', {year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+  }
+
+  function renderWishWall() {
+    wallCount.textContent = latestWishes.length + ' 条祝福';
+    if (!latestWishes.length) {
+      wallList.innerHTML = '<div class="wall-empty">这里还没有祝福。<br>成为第一个送上祝福的人吧！ ✨</div>';
+      return;
+    }
+    wallList.innerHTML = latestWishes.map(w => `
+      <article class="wish-card">
+        <p>${escapeHTML(w.content)}</p>
+        <time>🎄 匿名访客 · ${escapeHTML(formatWishTime(w.created_at))}</time>
+      </article>
+    `).join('');
+  }
+
+  function setWallStatus(message) {
+    wallList.innerHTML = '<div class="wall-status">' + escapeHTML(message) + '</div>';
+  }
+
+  async function loadWishes(showError = true) {
+    if (!supabaseReady) {
+      wallCount.textContent = '尚未配置';
+      setWallStatus('祝福墙还没有连接数据库。请先在 index.html 中填写 Supabase URL 和 anon public key，并执行配套 SQL。');
+      return;
+    }
+    try {
+      const { data, error } = await db.from('christmas_wishes')
+        .select('id, content, created_at')
+        .order('created_at', { ascending: false })
+        .limit(100);
+      if (error) throw error;
+      latestWishes = data || [];
+      renderWishWall();
+      // 首次进入页面时，在圣诞树上展示最近一条已保存的祝福。
+      if (latestWishes.length && !wallModal.classList.contains('show')) {
+        showWishOnTree(latestWishes[0].content);
+      }
+    } catch (error) {
+      console.error('加载祝福失败：', error);
+      if (showError) setWallStatus('暂时无法加载祝福，请检查网络、Supabase 配置和数据表权限。');
+    }
+  }
+
+  async function submitWish(content) {
+    if (!supabaseReady) {
+      toast('请先配置 Supabase，祝福暂时无法保存');
+      return false;
+    }
+    try {
+      const { data, error } = await db.from('christmas_wishes')
+        .insert({ content })
+        .select('id, content, created_at')
+        .single();
+      if (error) throw error;
+      latestWishes.unshift(data);
+      latestWishes = latestWishes.slice(0, 100);
+      renderWishWall();
+      showWishOnTree(data.content);
+      toast('✨ 祝福已送出，感谢你的温暖！');
+      return true;
+    } catch (error) {
+      console.error('提交祝福失败：', error);
+      toast('祝福发送失败，请稍后重试');
+      return false;
+    }
+  }
+
+  function openWall() {
+    wallModal.classList.add('show');
+    loadWishes();
+  }
+  function closeWall() { wallModal.classList.remove('show'); }
+
+  $('#wallBtn').addEventListener('click', openWall);
+  $('#closeWallBtn').addEventListener('click', closeWall);
+  $('#refreshWallBtn').addEventListener('click', () => loadWishes());
+  wallModal.addEventListener('click', e => { if (e.target === wallModal) closeWall(); });
+
+  // Supabase Realtime：新留言写入后，所有在线访客自动刷新祝福墙。
+  if (supabaseReady) {
+    loadWishes(false);
+    realtimeChannel = db.channel('christmas-wishes-live')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'christmas_wishes' }, payload => {
+        const wish = payload.new;
+        if (!wish || !wish.id) return;
+        latestWishes = [wish, ...latestWishes.filter(item => item.id !== wish.id)].slice(0, 100);
+        renderWishWall();
+        // 只有祝福墙未打开时才自动在树上展示，避免打断正在阅读的用户。
+        if (!wallModal.classList.contains('show')) showWishOnTree(wish.content);
+      })
+      .subscribe();
+  } else {
+    wallCount.textContent = '尚未配置';
+    setWallStatus('填写 Supabase 配置并执行 SQL 后，即可开始收集祝福。');
+  }
+
+  $('#confirmModal').addEventListener('click', async () => {
+    if (modalMode !== 'wish') { closeModal(); return; }
+    const value = input.value.trim();
+    if (!value) { input.focus(); return; }
+    if (value.length > 100) { toast('祝福内容不能超过 100 个字符'); return; }
+    const confirmButton = $('#confirmModal');
+    confirmButton.disabled = true;
+    confirmButton.textContent = '正在发送…';
+    const success = await submitWish(value);
+    confirmButton.disabled = false;
+    confirmButton.textContent = '点亮心愿';
+    if (success) closeModal();
+  });
   modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
   // 烟花 canvas
   const canvas=$('#fireworks'),ctx=canvas.getContext('2d');let particles=[],raf=0;
