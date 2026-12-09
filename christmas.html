@@ -1,0 +1,415 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Christmas Wonderland 🎄</title>
+
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+    height:100vh;
+    overflow:hidden;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:
+      radial-gradient(ellipse at 50% 40%,#254b49 0%,#102d30 48%,#07171e 100%);
+    font-family:Georgia,serif;
+}
+
+.scene {
+    position:relative;
+    width:min(100vw,650px);
+    height:min(100vh,850px);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+}
+
+h1 {
+    position:absolute;
+    top:4%;
+    color:#f8df9a;
+    font-size:clamp(22px,5vw,34px);
+    letter-spacing:7px;
+    text-shadow:0 0 20px #ffc85a;
+    z-index:10;
+}
+
+.subtitle {
+    position:absolute;
+    top:10%;
+    color:#d5c6a2;
+    letter-spacing:5px;
+    font-size:11px;
+}
+
+.tree-wrap {
+    position:absolute;
+    width:min(90%,570px);
+    top:14%;
+    transform-origin:50% 85%;
+    animation:sway 6s ease-in-out infinite;
+    z-index:3;
+}
+
+.tree-wrap svg {
+    width:100%;
+    overflow:visible;
+}
+
+@keyframes sway {
+    0%,100% { transform:rotate(-0.5deg); }
+    50% { transform:rotate(0.5deg); }
+}
+
+/* 树冠光泽 */
+.leaves {
+    filter:drop-shadow(0 5px 7px #001c12);
+}
+
+.garland {
+    fill:none;
+    stroke:#e5b94c;
+    stroke-width:5;
+    stroke-linecap:round;
+    filter:drop-shadow(0 0 5px #ffce54);
+}
+
+.garland-highlight {
+    fill:none;
+    stroke:#fff0a0;
+    stroke-width:1.5;
+    stroke-dasharray:5 18;
+    animation:flow 3s linear infinite;
+}
+
+@keyframes flow {
+    to { stroke-dashoffset:-100; }
+}
+
+/* 星星 */
+.star {
+    transform-box:fill-box;
+    transform-origin:center;
+    animation:starGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes starGlow {
+    from {
+      filter:drop-shadow(0 0 4px #ffcc33);
+      transform:scale(.94);
+    }
+    to {
+      filter:drop-shadow(0 0 20px #fff0a0);
+      transform:scale(1.08);
+    }
+}
+
+/* 装饰灯 */
+.bulb {
+    animation:twinkle var(--speed) ease-in-out infinite alternate;
+    animation-delay:var(--delay);
+    transform-box:fill-box;
+    transform-origin:center;
+}
+
+@keyframes twinkle {
+    from { opacity:.35; transform:scale(.75); }
+    to {
+      opacity:1;
+      transform:scale(1.35);
+      filter:drop-shadow(0 0 7px currentColor);
+    }
+}
+
+/* 装饰球 */
+.ball {
+    filter:drop-shadow(0 3px 3px #001c12);
+}
+
+.snow {
+    position:absolute;
+    top:-20px;
+    color:white;
+    opacity:.8;
+    pointer-events:none;
+    animation:fall linear infinite;
+    z-index:5;
+}
+
+@keyframes fall {
+    0% { transform:translate(0,-20px) rotate(0); }
+    100% { transform:translate(50px,900px) rotate(360deg); }
+}
+
+.floor {
+    position:absolute;
+    bottom:5%;
+    width:85%;
+    height:35px;
+    background:#d7e9e6;
+    border-radius:50%;
+    filter:blur(12px);
+    opacity:.35;
+}
+
+.gifts {
+    position:absolute;
+    bottom:8%;
+    display:flex;
+    gap:12px;
+    align-items:end;
+    z-index:4;
+}
+
+.gift {
+    position:relative;
+    width:75px;
+    height:65px;
+    background:linear-gradient(135deg,#e84a43,#a30f24);
+    box-shadow:0 8px 15px #0008;
+}
+
+.gift:nth-child(2) {
+    height:85px;
+    width:90px;
+    background:linear-gradient(135deg,#e8c36a,#9d671e);
+}
+
+.gift:nth-child(3) {
+    height:55px;
+    background:linear-gradient(135deg,#22895d,#075536);
+}
+
+.gift:before {
+    content:"";
+    position:absolute;
+    width:12px;
+    height:100%;
+    left:50%;
+    transform:translateX(-50%);
+    background:#f8d77a;
+}
+
+.gift:after {
+    content:"";
+    position:absolute;
+    top:-9px;
+    left:50%;
+    transform:translateX(-50%);
+    width:30px;
+    height:15px;
+    border:4px solid #f8d77a;
+    border-radius:50%;
+}
+
+.message {
+    position:absolute;
+    bottom:2%;
+    color:#f5dba0;
+    letter-spacing:4px;
+    font-size:12px;
+    text-shadow:0 0 10px gold;
+    z-index:10;
+}
+
+@media(max-height:650px) {
+    .tree-wrap { top:12%; width:70%; }
+    .gifts { bottom:5%; }
+}
+</style>
+</head>
+
+<body>
+<div class="scene">
+
+<h1>MERRY CHRISTMAS XY</h1>
+<div class="subtitle">✦ SEASON OF MAGIC ✦</div>
+
+<div class="tree-wrap">
+<svg viewBox="0 0 600 760">
+
+<defs>
+  <linearGradient id="green1" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#38a96a"/>
+    <stop offset="45%" stop-color="#08733e"/>
+    <stop offset="100%" stop-color="#034329"/>
+  </linearGradient>
+  <linearGradient id="green2" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#238e53"/>
+    <stop offset="100%" stop-color="#013a25"/>
+  </linearGradient>
+  <linearGradient id="gold">
+    <stop stop-color="#fff2a5"/>
+    <stop offset="50%" stop-color="#e5a92d"/>
+    <stop offset="100%" stop-color="#fff0a0"/>
+  </linearGradient>
+  <radialGradient id="red">
+    <stop stop-color="#ffaaaa"/>
+    <stop offset="35%" stop-color="#ec252c"/>
+    <stop offset="100%" stop-color="#7e0016"/>
+  </radialGradient>
+  <radialGradient id="blue">
+    <stop stop-color="#c6f9ff"/>
+    <stop offset="40%" stop-color="#29bfff"/>
+    <stop offset="100%" stop-color="#064baf"/>
+  </radialGradient>
+  <filter id="glow">
+    <feGaussianBlur stdDeviation="5" result="blur"/>
+    <feMerge>
+      <feMergeNode in="blur"/>
+      <feMergeNode in="SourceGraphic"/>
+    </feMerge>
+  </filter>
+</defs>
+
+<!-- 树干 -->
+<path d="M260 640 L260 710 L340 710 L340 640Z"
+      fill="#71411f"/>
+
+<!-- 圣诞树主体：多层枝叶 -->
+<g class="leaves">
+  <path d="M300 45
+  L260 130 L280 120 L240 190
+  L258 181 L210 255 L232 246
+  L175 325 L205 314 L130 405
+  L175 390 L100 485 L160 465
+  L70 580 L190 550 L190 625
+  L410 625 L410 550 L530 580
+  L440 465 L500 485 L425 390
+  L470 405 L395 314 L425 325
+  L370 246 L390 255 L342 181
+  L360 190 L320 120 L340 130Z"
+  fill="url(#green1)"/>
+
+  <path d="M300 80
+  L260 170 L280 160 L220 265
+  L255 250 L165 365 L210 345
+  L125 465 L190 445 L95 560
+  L235 530 L300 600 L365 530
+  L505 560 L410 445 L475 465
+  L390 345 L435 365 L345 250
+  L380 265 L320 160 L340 170Z"
+  fill="url(#green2)" opacity=".7"/>
+
+  <!-- 枝叶细节 -->
+  <g fill="#52b879" opacity=".55">
+    <path d="M300 80 L250 180 L300 150Z"/>
+    <path d="M270 210 L180 350 L270 315Z"/>
+    <path d="M240 350 L130 490 L255 445Z"/>
+    <path d="M350 210 L420 350 L330 315Z"/>
+    <path d="M360 350 L470 490 L345 445Z"/>
+  </g>
+</g>
+
+<!-- 环绕金色灯带 -->
+<g>
+  <path class="garland"
+    d="M290 145 Q420 185 260 260
+       Q100 340 330 390
+       Q510 445 250 510
+       Q100 565 330 600"/>
+  <path class="garland-highlight"
+    d="M290 145 Q420 185 260 260
+       Q100 340 330 390
+       Q510 445 250 510
+       Q100 565 330 600"/>
+</g>
+
+<!-- 星星 -->
+<g class="star" filter="url(#glow)">
+  <path d="M300 5 L316 40 L354 44
+  L326 69 L334 106 L300 87
+  L266 106 L274 69 L246 44
+  L284 40Z" fill="url(#gold)" stroke="#fff4bc" stroke-width="3"/>
+</g>
+
+<!-- 彩球 -->
+<g class="ball">
+  <circle cx="205" cy="305" r="19" fill="url(#red)"/>
+  <circle cx="400" cy="275" r="17" fill="url(#gold)"/>
+  <circle cx="300" cy="355" r="20" fill="url(#blue)"/>
+  <circle cx="155" cy="455" r="22" fill="url(#gold)"/>
+  <circle cx="430" cy="430" r="21" fill="url(#red)"/>
+  <circle cx="270" cy="500" r="18" fill="url(#red)"/>
+  <circle cx="365" cy="545" r="23" fill="url(#blue)"/>
+  <circle cx="190" cy="555" r="17" fill="url(#red)"/>
+  <circle cx="470" cy="540" r="19" fill="url(#gold)"/>
+</g>
+
+<!-- 彩球高光 -->
+<g fill="white" opacity=".7">
+  <circle cx="198" cy="299" r="5"/>
+  <circle cx="394" cy="269" r="4"/>
+  <circle cx="294" cy="348" r="5"/>
+  <circle cx="149" cy="448" r="5"/>
+  <circle cx="423" cy="423" r="5"/>
+  <circle cx="263" cy="494" r="4"/>
+  <circle cx="357" cy="537" r="5"/>
+</g>
+
+<!-- 灯泡由 JS 动态添加 -->
+<g id="lights"></g>
+
+</svg>
+</div>
+
+<div class="floor"></div>
+
+<div class="gifts">
+  <div class="gift"></div>
+  <div class="gift"></div>
+  <div class="gift"></div>
+</div>
+
+<div class="message">✦ WISH YOU A MAGICAL CHRISTMAS ✦</div>
+
+</div>
+
+<script>
+// 创建随机闪烁的彩灯
+const lights = document.getElementById("lights");
+const colors = ["#ff3838","#ffe66d","#49eaff","#ff75d9","#ffffff"];
+
+for(let i=0;i<65;i++){
+    const y=145+Math.random()*440;
+    const width=(y-45)*0.37;
+    const x=300+(Math.random()*2-1)*width;
+
+    const bulb=document.createElementNS(
+      "http://www.w3.org/2000/svg","circle"
+    );
+
+    const color=colors[Math.floor(Math.random()*colors.length)];
+
+    bulb.setAttribute("cx",x);
+    bulb.setAttribute("cy",y);
+    bulb.setAttribute("r",3+Math.random()*3);
+    bulb.setAttribute("fill",color);
+    bulb.setAttribute("class","bulb");
+    bulb.style.setProperty("--speed",(.5+Math.random()*1.5)+"s");
+    bulb.style.setProperty("--delay",Math.random()*2+"s");
+    bulb.style.color=color;
+
+    lights.appendChild(bulb);
+}
+
+// 飘雪
+for(let i=0;i<90;i++){
+    const snow=document.createElement("div");
+    snow.className="snow";
+    snow.textContent=Math.random()>.5?"❄":"·";
+    snow.style.left=Math.random()*100+"%";
+    snow.style.fontSize=(8+Math.random()*13)+"px";
+    snow.style.animationDuration=(5+Math.random()*9)+"s";
+    snow.style.animationDelay=(-Math.random()*12)+"s";
+    document.querySelector(".scene").appendChild(snow);
+}
+</script>
+</body>
+</html>

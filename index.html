@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071b20">
+<title>Christmas Night · 圣诞奇境</title>
+<style>
+:root{--gold:#ffd978;--cream:#fff0c2;--night:#06171d}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{
+  background:radial-gradient(ellipse at 50% 37%,#19443d 0%,#0b292b 42%,#06171d 100%);
+  color:#fff;font-family:Georgia,"Noto Serif SC",serif;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+}
+#app{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;isolation:isolate}
+.aurora{position:absolute;inset:-25%;z-index:-2;opacity:.45;filter:blur(42px);
+  background:conic-gradient(from 210deg at 50% 50%,transparent 0 18%,#1b80604a 24%,transparent 35%,#3e8b8b35 48%,transparent 60%);
+  animation:aurora 16s ease-in-out infinite alternate}
+@keyframes aurora{to{transform:translate(5%,3%) rotate(15deg) scale(1.15)}}
+.stars-bg{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.twinkle-star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff7d4;box-shadow:0 0 7px 2px #fff5c477;animation:skyTwinkle 2.5s ease-in-out infinite alternate}
+@keyframes skyTwinkle{to{opacity:.2;transform:scale(.55)}}
+.header{position:absolute;top:max(24px,env(safe-area-inset-top));left:0;width:100%;text-align:center;z-index:5;pointer-events:none}
+.kicker{font:600 9px/1.4 Arial,sans-serif;letter-spacing:5px;color:#d9c99f;opacity:.9}
+h1{margin:7px 0 0;font-size:clamp(22px,6vw,31px);font-weight:400;letter-spacing:5px;color:#ffe8ae;text-shadow:0 0 18px #e9b94b80}
+.subtitle{margin-top:7px;font:10px Arial,sans-serif;letter-spacing:3px;color:#b8d0c2}
+.scene{position:absolute;left:50%;top:49%;width:min(100vw,540px);height:min(78dvh,690px);transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center}
+.tree-svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 16px 22px #0008);animation:treeSway 7s ease-in-out infinite;transform-origin:50% 83%}
+@keyframes treeSway{0%,100%{transform:rotate(-.45deg)}50%{transform:rotate(.45deg)}}
+.branch{stroke:#063c29;stroke-width:3;stroke-linejoin:round}
+.garland{fill:none;stroke:#e8b94f;stroke-width:4.2;stroke-linecap:round;filter:url(#goldGlow)}
+.garland-core{fill:none;stroke:#fff0a5;stroke-width:1.2;stroke-dasharray:2 15;stroke-linecap:round;animation:garlandFlow 3s linear infinite}
+@keyframes garlandFlow{to{stroke-dashoffset:-68}}
+.star-top{transform-box:fill-box;transform-origin:center;animation:starPulse 1.8s ease-in-out infinite alternate}
+@keyframes starPulse{from{filter:url(#starGlow);transform:scale(.94)}to{filter:url(#starGlowStrong);transform:scale(1.08)}}
+.bulb{transform-box:fill-box;transform-origin:center;animation:bulbBlink var(--dur) ease-in-out var(--delay) infinite alternate}
+@keyframes bulbBlink{0%{opacity:.28;transform:scale(.72)}100%{opacity:1;transform:scale(1.35);filter:drop-shadow(0 0 7px currentColor)}}
+.ornament{filter:url(#ornamentShadow)}
+.snow-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:4}
+.snowflake{position:absolute;top:-24px;color:#fff;opacity:.8;text-shadow:0 0 8px #d9f5ff;animation:fall var(--fall) linear var(--delay) infinite}
+@keyframes fall{to{transform:translate3d(var(--drift),110vh,0) rotate(360deg)}}
+.ground-glow{position:absolute;left:50%;bottom:10%;width:min(84vw,390px);height:38px;transform:translateX(-50%);border-radius:50%;background:#d8fff0;filter:blur(23px);opacity:.23}
+.gifts{position:absolute;left:50%;bottom:10.8%;transform:translateX(-50%);display:flex;align-items:flex-end;gap:clamp(7px,3vw,16px);z-index:3}
+.gift{position:relative;width:clamp(48px,14vw,72px);height:clamp(43px,12vw,62px);border-radius:3px;background:linear-gradient(135deg,#f05b50,#9b1428);box-shadow:0 9px 18px #0007,inset 0 2px 4px #ffffff55}
+.gift:nth-child(2){width:clamp(59px,17vw,88px);height:clamp(59px,16vw,82px);background:linear-gradient(135deg,#e8c875,#95601f)}
+.gift:nth-child(3){background:linear-gradient(135deg,#32a878,#07523b)}
+.gift:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:12px;transform:translateX(-50%);background:linear-gradient(90deg,#d69c39,#fff0a3,#d69c39)}
+.gift:after{content:"";position:absolute;left:50%;top:-10px;width:27px;height:13px;transform:translateX(-50%);border:4px solid #ffe7a0;border-radius:50% 50% 0 50%;rotate:-12deg}
+.gift:nth-child(2):before{width:15px}
+.footer{position:absolute;bottom:max(23px,env(safe-area-inset-bottom));left:0;width:100%;text-align:center;z-index:6;color:#e8d39d;font:9px Arial,sans-serif;letter-spacing:3px;text-shadow:0 0 12px #e5b94c}
+.hint{display:block;margin-top:8px;color:#b6c9bd;letter-spacing:1.5px;font-size:9px;opacity:.8}
+.burst{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--c);box-shadow:0 0 12px 4px var(--c);pointer-events:none;z-index:8;animation:burst .8s ease-out forwards}
+@keyframes burst{to{transform:translate(var(--x),var(--y)) scale(0);opacity:0}}
+@media (max-height:650px){.scene{height:73dvh;top:49%}.header{top:max(12px,env(safe-area-inset-top))}.kicker{font-size:8px}h1{font-size:21px}.gifts{bottom:9%}.footer{bottom:max(12px,env(safe-area-inset-bottom))}}
+@media (min-width:700px){.scene{height:76dvh}.gifts{bottom:9%}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="aurora"></div>
+  <div class="stars-bg" id="sky"></div>
+  <header class="header">
+    <div class="kicker">✦ A LITTLE CHRISTMAS MAGIC ✦</div>
+    <h1>MERRY CHRISTMAS XY</h1>
+    <div class="subtitle">愿每一份期待，都有温暖回应</div>
+  </header>
+
+  <main class="scene" id="scene" aria-label="闪烁的圣诞树">
+    <svg class="tree-svg" viewBox="0 0 420 650" role="img" aria-label="一棵挂满彩灯和装饰球的圣诞树">
+      <defs>
+        <linearGradient id="leafA" x1="0" y1="0" x2="1" y2="1">
+          <stop stop-color="#42a96c"/><stop offset=".42" stop-color="#117447"/><stop offset="1" stop-color="#03432d"/>
+        </linearGradient>
+        <linearGradient id="leafB" x1="0" y1="0" x2=".8" y2="1">
+          <stop stop-color="#258d55"/><stop offset="1" stop-color="#023824"/>
+        </linearGradient>
+        <linearGradient id="trunk" x2="1" y2="0"><stop stop-color="#4d2919"/><stop offset=".5" stop-color="#a76a36"/><stop offset="1" stop-color="#512a18"/></linearGradient>
+        <radialGradient id="redBall" cx="32%" cy="25%"><stop stop-color="#fff0dc"/><stop offset=".18" stop-color="#ff7b65"/><stop offset=".55" stop-color="#d71935"/><stop offset="1" stop-color="#650d24"/></radialGradient>
+        <radialGradient id="blueBall" cx="30%" cy="25%"><stop stop-color="#fff"/><stop offset=".2" stop-color="#a4f6ff"/><stop offset=".58" stop-color="#26aee2"/><stop offset="1" stop-color="#07517b"/></radialGradient>
+        <radialGradient id="goldBall" cx="30%" cy="25%"><stop stop-color="#fff8d7"/><stop offset=".25" stop-color="#ffe28a"/><stop offset=".7" stop-color="#bd8125"/><stop offset="1" stop-color="#704317"/></radialGradient>
+        <linearGradient id="starFill" x2="0" y2="1"><stop stop-color="#fffbd0"/><stop offset=".5" stop-color="#ffdf70"/><stop offset="1" stop-color="#d99025"/></linearGradient>
+        <filter id="goldGlow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <filter id="starGlow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <filter id="starGlowStrong"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <filter id="ornamentShadow"><feDropShadow dx="1" dy="4" stdDeviation="3" flood-color="#00180e" flood-opacity=".7"/></filter>
+      </defs>
+
+      <!-- 树干与枝叶 -->
+      <path d="M184 520h52v86h-52z" fill="url(#trunk)"/>
+      <path class="branch" fill="url(#leafA)" d="M210 38
+        L185 105 198 100 158 166 177 158 130 230 153 221
+        103 300 132 290 78 375 116 361 57 455 111 438
+        34 535 150 508 150 555 270 555 270 508 386 535
+        309 438 363 455 304 361 342 375 288 290 317 300
+        267 221 290 230 243 158 262 166 222 100 235 105z"/>
+      <path fill="url(#leafB)" opacity=".78" d="M210 70
+        L177 151 195 145 139 244 170 231 101 341 145 326
+        73 447 143 421 48 520 181 492 210 543 239 492
+        372 520 277 421 347 447 275 326 319 341 250 231
+        281 244 225 145 243 151z"/>
+      <!-- 枝梢纹理 -->
+      <g fill="#66c184" opacity=".43">
+        <path d="M207 82l-38 75 47-28zM180 190l-62 102 77-40zM151 316l-65 105 83-42z"/>
+        <path d="M213 112l38 70-47-25zM240 220l63 91-77-35zM269 342l68 89-84-33z"/>
+      </g>
+      <!-- 树梢 -->
+      <path d="M210 31l-10 30 10-7 10 7z" fill="#70c78a"/>
+
+      <!-- 金色螺旋灯带 -->
+      <path class="garland" d="M201 125 C340 145 322 188 185 220 S90 275 210 307 S344 355 190 390 S90 445 210 474 S320 515 184 536"/>
+      <path class="garland-core" d="M201 125 C340 145 322 188 185 220 S90 275 210 307 S344 355 190 390 S90 445 210 474 S320 515 184 536"/>
+
+      <!-- 星星光芒与星星本体 -->
+      <circle cx="210" cy="35" r="28" fill="#ffdc70" opacity=".14" filter="url(#starGlow)"/>
+      <g class="star-top">
+        <path d="M210 0l9 23 24 1-18 15 6 24-21-13-21 13 6-24-18-15 24-1z" fill="url(#starFill)" stroke="#fff5bf" stroke-width="2"/>
+        <path d="M210 8l5 18 18 0-14 10 5 18-14-10-14 10 5-18-14-10 18 0z" fill="#fff4bd" opacity=".4"/>
+      </g>
+
+      <!-- 挂球 -->
+      <g class="ornament">
+        <g><path d="M137 260v-12" stroke="#e6c66f" stroke-width="2"/><circle cx="137" cy="274" r="12" fill="url(#redBall)"/><circle cx="133" cy="269" r="3" fill="#fff" opacity=".75"/></g>
+        <g><path d="M278 238v-12" stroke="#e6c66f" stroke-width="2"/><circle cx="278" cy="251" r="11" fill="url(#goldBall)"/><circle cx="274" cy="247" r="3" fill="#fff" opacity=".8"/></g>
+        <g><path d="M211 342v-12" stroke="#e6c66f" stroke-width="2"/><circle cx="211" cy="356" r="14" fill="url(#blueBall)"/><circle cx="206" cy="350" r="4" fill="#fff" opacity=".8"/></g>
+        <g><path d="M105 390v-12" stroke="#e6c66f" stroke-width="2"/><circle cx="105" cy="405" r="13" fill="url(#goldBall)"/><circle cx="100" cy="400" r="3" fill="#fff" opacity=".8"/></g>
+        <g><path d="M322 390v-12" stroke="#e6c66f" stroke-width="2"/><circle cx="322" cy="405" r="14" fill="url(#redBall)"/><circle cx="317" cy="399" r="4" fill="#fff" opacity=".8"/></g>
+        <g><path d="M164 455v-12" stroke="#e6c66f" stroke-width="2"/><circle cx="164" cy="469" r="11" fill="url(#blueBall)"/><circle cx="160" cy="465" r="3" fill="#fff" opacity=".8"/></g>
+        <g><path d="M257 485v-12" stroke="#e6c66f" stroke-width="2"/><circle cx="257" cy="499" r="14" fill="url(#redBall)"/><circle cx="252" cy="493" r="4" fill="#fff" opacity=".8"/></g>
+        <g><path d="M125 493v-12" stroke="#e6c66f" stroke-width="2"/><circle cx="125" cy="506" r="10" fill="url(#redBall)"/></g>
+        <g><path d="M305 300v-12" stroke="#e6c66f" stroke-width="2"/><circle cx="305" cy="313" r="10" fill="url(#goldBall)"/></g>
+      </g>
+      <g id="bulbs"></g>
+      <!-- 小雪花装饰 -->
+      <g stroke="#fff4d1" stroke-width="2" stroke-linecap="round" opacity=".9">
+        <g transform="translate(175 300)"><path d="M0-10v20M-9-5l18 10M9-5L-9 5"/></g>
+        <g transform="translate(282 435)"><path d="M0-10v20M-9-5l18 10M9-5L-9 5"/></g>
+        <g transform="translate(190 410)"><path d="M0-8v16M-7-4l14 8M7-4L-7 4"/></g>
+      </g>
+    </svg>
+  </main>
+
+  <div class="ground-glow"></div>
+  <div class="gifts" aria-hidden="true"><div class="gift"></div><div class="gift"></div><div class="gift"></div></div>
+  <div class="snow-layer" id="snow"></div>
+  <footer class="footer">✦ WISH YOU JOY & WONDER ✦<span class="hint">轻触屏幕 · 点亮圣诞心愿</span></footer>
+</div>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const sky = $('#sky'), snow = $('#snow'), bulbs = $('#bulbs'), app = $('#app');
+
+  // 背景星点
+  for(let i=0;i<65;i++){
+    const s=document.createElement('i');
+    s.className='twinkle-star';
+    s.style.left=Math.random()*100+'%';
+    s.style.top=Math.random()*100+'%';
+    s.style.animationDelay=(-Math.random()*4)+'s';
+    s.style.animationDuration=(1.5+Math.random()*3)+'s';
+    sky.appendChild(s);
+  }
+
+  // 树上的彩灯，限制在树冠轮廓内
+  const colors=['#ff4545','#ffe36e','#62eaff','#ff8bd5','#fff4cf','#8dffad'];
+  for(let i=0;i<58;i++){
+    const y=125+Math.random()*405;
+    const halfWidth= Math.min(168, Math.max(10,(y-35)*.37));
+    const x=210+(Math.random()*2-1)*halfWidth;
+    const c=colors[Math.floor(Math.random()*colors.length)];
+    const b=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    b.setAttribute('cx',x); b.setAttribute('cy',y);
+    b.setAttribute('r',2.1+Math.random()*2.1);
+    b.setAttribute('fill',c); b.setAttribute('class','bulb');
+    b.style.color=c;
+    b.style.setProperty('--dur',(0.55+Math.random()*1.8)+'s');
+    b.style.setProperty('--delay',(-Math.random()*2)+'s');
+    bulbs.appendChild(b);
+  }
+
+  // 雪花
+  for(let i=0;i<58;i++){
+    const f=document.createElement('span');
+    f.className='snowflake';
+    f.textContent=Math.random()>.25?'❄':'✦';
+    f.style.left=Math.random()*100+'%';
+    f.style.fontSize=(7+Math.random()*13)+'px';
+    f.style.setProperty('--fall',(7+Math.random()*10)+'s');
+    f.style.setProperty('--delay',(-Math.random()*17)+'s');
+    f.style.setProperty('--drift',(-45+Math.random()*90)+'px');
+    snow.appendChild(f);
+  }
+
+  // 点击/触摸时绽放一圈金色星光
+  function sparkle(x,y){
+    for(let i=0;i<18;i++){
+      const p=document.createElement('i');
+      p.className='burst';
+      const a=Math.PI*2*i/18, d=35+Math.random()*65;
+      p.style.left=x+'px'; p.style.top=y+'px';
+      p.style.setProperty('--x',Math.cos(a)*d+'px');
+      p.style.setProperty('--y',Math.sin(a)*d+'px');
+      p.style.setProperty('--c',colors[Math.floor(Math.random()*colors.length)]);
+      app.appendChild(p);
+      p.addEventListener('animationend',()=>p.remove(),{once:true});
+    }
+  }
+  app.addEventListener('pointerdown',e=>sparkle(e.clientX,e.clientY));
+
+  // 避免移动端浏览器地址栏变化造成布局跳动
+  const setHeight=()=>document.documentElement.style.setProperty('--vh',window.innerHeight+'px');
+  setHeight(); window.addEventListener('resize',setHeight);
+})();
+</script>
+</body>
+</html>
