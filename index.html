@@ -51,7 +51,7 @@ h1{margin:7px 0 0;font-size:clamp(22px,6vw,31px);font-weight:400;letter-spacing:
 .gifts.opened .gift:nth-child(2){transform:translateY(-28px) rotate(5deg)}
 .footer{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:0;width:100%;text-align:center;z-index:6;color:#e8d39d;font:9px Arial,sans-serif;letter-spacing:3px;text-shadow:0 0 12px #e5b94c}
 .hint{display:block;margin-top:5px;color:#b6c9bd;letter-spacing:1.2px;font-size:9px;opacity:.8}
-.controls{position:absolute;z-index:12;left:50%;bottom:calc(max(34px,env(safe-area-inset-bottom)) + 24px);transform:translateX(-50%);width:min(94vw,440px);display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.controls{position:absolute;z-index:12;left:50%;bottom:calc(max(34px,env(safe-area-inset-bottom)) + 24px);transform:translateX(-50%);width:min(94vw,440px);display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
 .action{min-width:0;min-height:57px;border:1px solid #f7dfaa55;border-radius:17px;color:#fff4d4;background:linear-gradient(145deg,#ffffff20,#ffffff08);box-shadow:inset 0 1px 0 #ffffff35,0 8px 24px #0004,0 0 18px #e9c46b12;backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;letter-spacing:1px;cursor:pointer;transition:transform .18s,border-color .2s,background .2s;touch-action:manipulation}
 .action:active{transform:scale(.94);background:#f3d58a30;border-color:#ffe7a0}
 .action .ico{font-size:19px;line-height:1;filter:drop-shadow(0 0 7px #f4d28b88)}
@@ -80,6 +80,7 @@ body.mode-blue .garland{stroke:#8edcff}
 body.mode-blue .ground-glow{background:#78cfff;opacity:.35}
 body.mode-warm .garland{stroke:#ffcc65}
 @media(max-height:720px){.scene{height:65dvh;top:44%}.header{top:max(12px,env(safe-area-inset-top))}.kicker{font-size:8px}h1{font-size:21px}.gifts{bottom:20%}.ground-glow{bottom:19%}.controls{bottom:calc(max(28px,env(safe-area-inset-bottom)) + 17px);gap:6px}.action{min-height:51px;border-radius:14px}.action .ico{font-size:17px}}
+@media(min-width:360px) and (max-width:699px){.controls{grid-template-columns:repeat(5,1fr);gap:7px}.action{min-height:51px;font-size:9px}}
 @media(min-width:700px){.scene{height:68dvh}.controls{width:420px}.gifts{bottom:19%}}
 
 /* 第二阶段：DIY、许愿星、贺卡 */
@@ -119,6 +120,26 @@ body.mode-warm .garland{stroke:#ffcc65}
 .wall-footer button.primary{background:linear-gradient(135deg,#d7aa54,#8f642b);color:#1b2119;border:0;font-weight:600}
 #wallBtn{grid-column:auto}
 @media(max-height:720px){#wallModal .panel{max-height:82dvh;padding:17px 15px 12px}.wall-list{gap:7px}.wish-card{padding:9px 11px}}
+
+
+/* 第三阶段：圣诞记忆博物馆 */
+#museumModal{z-index:60}
+#museumModal .feature-panel{width:min(94vw,560px);max-height:88dvh;text-align:left}
+.museum-tabs{display:flex;gap:7px;overflow:auto;padding:4px 0 12px;position:sticky;top:-18px;background:#12312ff5;z-index:2}
+.museum-tabs button{white-space:nowrap;border:1px solid #e8cf8b55;border-radius:999px;padding:8px 12px;background:#ffffff10;color:#fbe7b0;font-size:12px}
+.museum-tabs button.active{background:linear-gradient(135deg,#d7aa54,#8f642b);color:#14231d}
+.museum-view{display:none}.museum-view.active{display:block}
+.museum-view input,.museum-view textarea,.museum-view select{width:100%;margin:5px 0 9px;padding:11px;border:1px solid #e8cf8b66;border-radius:11px;background:#071a1dcc;color:#fff4d4;font:13px Arial,sans-serif}
+.museum-view textarea{min-height:75px;resize:vertical;text-align:left}
+.museum-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.museum-item{border:1px solid #e8cf8b44;border-radius:13px;padding:11px;background:#ffffff0b;color:#fff0c7;font-size:12px;line-height:1.65;overflow-wrap:anywhere}
+.museum-item small{display:block;color:#b9c9bc;margin-top:5px}
+.museum-action{width:100%;border:0;border-radius:12px;padding:11px;background:linear-gradient(135deg,#d7aa54,#8f642b);color:#17251d;font-weight:700;margin:6px 0;cursor:pointer}
+.museum-muted{color:#c4d1c7;font-size:12px;line-height:1.7}
+.museum-progress{height:9px;border-radius:99px;background:#ffffff18;overflow:hidden;margin:10px 0}.museum-progress i{display:block;height:100%;background:linear-gradient(90deg,#d8a94f,#fff0ad);width:0%}
+.museum-photo{width:100%;aspect-ratio:1.2;object-fit:cover;border-radius:10px;margin-bottom:6px}
+.museum-close{float:right;background:none;border:0;color:#ffe8ae;font-size:20px}
+@media(max-width:420px){.museum-grid{grid-template-columns:1fr 1fr}}
 
 </style>
 </head>
@@ -213,6 +234,64 @@ body.mode-warm .garland{stroke:#ffcc65}
       <div class="feature-actions"><button id="closeCard">取消</button><button class="primary" id="makeCard">生成贺卡图片</button></div>
     </div>
   </div>
+
+  <div class="feature-modal" id="museumModal" role="dialog" aria-modal="true">
+    <div class="feature-panel">
+      <button class="museum-close" id="closeMuseum" aria-label="关闭">×</button>
+      <h2>Christmas Memory · 圣诞记忆博物馆</h2>
+      <p>把此刻收藏起来，让温暖跨越时间。</p>
+      <nav class="museum-tabs" id="museumTabs">
+        <button data-tab="capsule" class="active">时光胶囊</button><button data-tab="memory">记忆树</button><button data-tab="album">年度相册</button><button data-tab="letters">暖心信箱</button><button data-tab="challenge">点亮挑战</button><button data-tab="certificate">纪念证书</button><button data-tab="recap">我的记忆</button>
+      </nav>
+      <section class="museum-view active" id="view-capsule">
+        <p class="museum-muted">写一封给未来的信，设置开启日期。创建后请保存访问口令；只有持有胶囊编号和口令的人才能在到期后读取。</p>
+        <input id="capsuleTitle" maxlength="60" placeholder="给这封信起个标题">
+        <textarea id="capsuleContent" maxlength="3000" placeholder="写给未来的自己 / 某个人……"></textarea>
+        <label class="museum-muted">开启日期</label><input id="capsuleDate" type="date">
+        <button class="museum-action" id="createCapsule">封存这封信</button>
+        <div id="capsuleResult" class="museum-item">尚未创建时光胶囊。</div>
+        <hr style="border-color:#ffffff22;margin:14px 0">
+        <p class="museum-muted">读取已有胶囊</p><input id="openCapsuleId" placeholder="胶囊编号（UUID）"><input id="openCapsuleToken" placeholder="访问口令">
+        <button class="museum-action" id="openCapsule">尝试开启</button><div id="openedCapsule" class="museum-item">未开启任何胶囊。</div>
+      </section>
+      <section class="museum-view" id="view-memory">
+        <p class="museum-muted">为圣诞树留下一颗带故事的记忆球，标题和故事会展示给所有访客。</p>
+        <input id="memoryTitle" maxlength="50" placeholder="记忆标题，例如：第一次一起看雪">
+        <textarea id="memoryStory" maxlength="500" placeholder="写下这段记忆……"></textarea>
+        <div class="museum-grid"><select id="memoryColor"><option value="#e84b4b">暖红</option><option value="#f4cf68">金色</option><option value="#58b98b">森林绿</option><option value="#69bde8">冰蓝</option><option value="#d98be8">梦幻紫</option></select><button class="museum-action" id="addMemory">挂上记忆球</button></div>
+        <div id="memoryList" class="feature-list"><div class="museum-item">正在读取记忆树…</div></div>
+      </section>
+      <section class="museum-view" id="view-album">
+        <p class="museum-muted">上传一张照片并写下说明，加入所有访客都能看到的年度相册。上传即表示你同意公开展示；请勿上传证件、隐私或他人未授权照片。单张最大 5MB。</p>
+        <input id="albumFile" type="file" accept="image/jpeg,image/png,image/webp">
+        <input id="albumCaption" maxlength="100" placeholder="照片背后的故事（选填）">
+        <button class="museum-action" id="uploadAlbum">上传到年度相册</button>
+        <div id="albumList" class="museum-grid"><div class="museum-item">正在加载相册…</div></div>
+      </section>
+      <section class="museum-view" id="view-letters">
+        <p class="museum-muted">写下一句鼓励，送给此刻需要温暖的陌生人；也可以随机抽取一封陌生人的来信。</p>
+        <textarea id="letterContent" maxlength="300" placeholder="愿你今天也有被温柔照亮的时刻……"></textarea>
+        <button class="museum-action" id="sendLetter">投递一封暖心信</button><button class="museum-action" id="drawLetter" style="background:linear-gradient(135deg,#557e70,#244a43);color:#fff0c7">随机抽取一封陌生来信</button>
+        <div id="letterResult" class="museum-item">愿每一封信都能抵达需要它的人。</div><div id="letterCount" class="museum-muted"></div>
+      </section>
+      <section class="museum-view" id="view-challenge">
+        <p class="museum-muted">每一颗记忆球、每一份愿望、每一封暖心信，都会为集体挑战贡献一点光。</p>
+        <div class="museum-item"><div style="font-size:30px;color:#ffe6a8" id="challengeCount">—</div><div>已汇聚的温暖</div><div class="museum-progress"><i id="challengeBar"></i></div><div id="challengeMilestone" class="museum-muted">目标：1000 份温暖</div></div>
+        <button class="museum-action" id="refreshChallenge">刷新全球进度</button>
+      </section>
+      <section class="museum-view" id="view-certificate">
+        <p class="museum-muted">生成你的专属参与证书。纪念编号保存在当前浏览器中，换设备或清理浏览器数据后无法自动找回。</p>
+        <input id="certificateName" maxlength="30" placeholder="证书署名（可使用昵称）">
+        <button class="museum-action" id="makeCertificate">生成并保存纪念证书</button><div id="certificateSerial" class="museum-item">尚未生成证书。</div>
+      </section>
+      <section class="museum-view" id="view-recap">
+        <p class="museum-muted">本浏览器的匿名访客编号用于汇总你在此设备上创建的内容；清除浏览器数据或更换设备后，历史记录可能无法关联。</p>
+        <div class="museum-grid" id="recapStats"><div class="museum-item">正在整理你的记忆…</div></div>
+        <div id="recapList" class="feature-list"></div><button class="museum-action" id="refreshRecap">刷新我的记忆</button>
+      </section>
+    </div>
+  </div>
+
   <div class="controls" aria-label="圣诞树互动功能">
     <button class="action" id="giftBtn"><span class="ico">🎁</span><span>拆礼物</span></button>
     <button class="action" id="lightBtn"><span class="ico">💡</span><span>灯光模式</span></button>
@@ -223,6 +302,7 @@ body.mode-warm .garland{stroke:#ffcc65}
     <button class="action" id="starWishBtn"><span class="ico">🌠</span><span>许愿星空</span></button>
     <button class="action" id="dailyGiftBtn"><span class="ico">🎁</span><span>每日礼物</span></button>
     <button class="action" id="cardBtn"><span class="ico">💝</span><span>制作贺卡</span></button>
+    <button class="action" id="museumBtn"><span class="ico">🏛️</span><span>记忆博物馆</span></button>
     <button class="action" id="fireBtn"><span class="ico">🎆</span><span>放烟花</span></button>
     <button class="action" id="starBtn"><span class="ico">⭐</span><span>点亮星星</span></button>
     <button class="action" id="musicBtn"><span class="ico">♫</span><span>播放音乐</span></button>
@@ -235,7 +315,7 @@ body.mode-warm .garland{stroke:#ffcc65}
   // ===== Supabase 配置：部署前替换为自己的 Project URL 和 anon public key =====
   // 只能填写 anon/public key，严禁填写 service_role key。
   window.CHRISTMAS_SUPABASE_URL = "https://vxlijfxqwbnrlwzsvgak.supabase.co";
-  window.CHRISTMAS_SUPABASE_ANON_KEY = "sb_publishable_gwonZqnICeP69t2lFkLdGQ_dU4W6XUd";
+  window.CHRISTMAS_SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
 </script>
 
 <script>
@@ -271,6 +351,7 @@ body.mode-warm .garland{stroke:#ffcc65}
   const supabaseReady = !!(window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY &&
     !SUPABASE_URL.includes('YOUR_SUPABASE') && !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE'));
   const db = supabaseReady ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+  const visitorId = localStorage.getItem('christmas_visitor_id') || (() => { const id = crypto.randomUUID(); localStorage.setItem('christmas_visitor_id', id); return id; })();
   const wallModal = $('#wallModal'), wallList = $('#wallList'), wallCount = $('#wallCount');
   let latestWishes = [], realtimeChannel = null, wishDisplayTimer = null;
 
@@ -349,7 +430,7 @@ body.mode-warm .garland{stroke:#ffcc65}
     }
     try {
       const { data, error } = await db.from('christmas_wishes')
-        .insert({ content })
+        .insert({ content, owner_id: visitorId })
         .select('id, content, created_at')
         .single();
       if (error) throw error;
@@ -402,7 +483,7 @@ body.mode-warm .garland{stroke:#ffcc65}
   const ornamentLayer=$('#treeSvgDecorations');
   function closeFeature(modal){modal.classList.remove('show');}
   function renderOrnaments(){
-    ornamentLayer.innerHTML='';
+    ornamentLayer.querySelectorAll('g:not([data-memory-id])').forEach(n=>n.remove());
     sharedOrnaments.forEach(o=>{
       const g=document.createElementNS('http://www.w3.org/2000/svg','g');
       const stem=document.createElementNS('http://www.w3.org/2000/svg','path');
@@ -427,7 +508,7 @@ body.mode-warm .garland{stroke:#ffcc65}
     const svg=$('#scene svg');if(!svg)return;const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const loc=pt.matrixTransform(svg.getScreenCTM().inverse());
     if(loc.y<90||loc.y>555||loc.x<30||loc.x>390){toast('请点击圣诞树枝叶范围内的位置');return;}
     if(!supabaseReady){toast('请先配置 Supabase，才能保存共享装饰');return;}
-    try{const {data,error}=await db.from('christmas_ornaments').insert({x:Math.round(loc.x),y:Math.round(loc.y),color:selectedOrnamentColor}).select('id,x,y,color,created_at').single();if(error)throw error;sharedOrnaments.push(data);renderOrnaments();sparkle(e.clientX,e.clientY,selectedOrnamentColor);toast('🎀 装饰已挂上圣诞树！');}
+    try{const {data,error}=await db.from('christmas_ornaments').insert({x:Math.round(loc.x),y:Math.round(loc.y),color:selectedOrnamentColor,owner_id:visitorId}).select('id,x,y,color,created_at').single();if(error)throw error;sharedOrnaments.push(data);renderOrnaments();sparkle(e.clientX,e.clientY,selectedOrnamentColor);toast('🎀 装饰已挂上圣诞树！');}
     catch(err){console.error(err);toast('装饰保存失败，请稍后重试');}
   });
   if(supabaseReady){db.channel('christmas-ornaments-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'christmas_ornaments'},payload=>{if(payload.new&&!sharedOrnaments.some(x=>x.id===payload.new.id)){sharedOrnaments.push(payload.new);renderOrnaments();}}).subscribe();}
@@ -446,7 +527,7 @@ body.mode-warm .garland{stroke:#ffcc65}
   $('#sendStar').addEventListener('click',async()=>{
     const content=$('#starInput').value.trim();if(!content){$('#starInput').focus();return;}if(!supabaseReady){toast('请先配置 Supabase');return;}
     const btn=$('#sendStar');btn.disabled=true;btn.textContent='正在点亮…';
-    try{const {data,error}=await db.from('christmas_stars').insert({content}).select('id,content,created_at').single();if(error)throw error;starWishes.unshift(data);starWishes=starWishes.slice(0,30);renderStarWishes();$('#starInput').value='';sparkle(innerWidth/2,innerHeight*.24,'#fff0a8');toast('🌠 你的愿望已经升上星空！');}
+    try{const {data,error}=await db.from('christmas_stars').insert({content,owner_id:visitorId}).select('id,content,created_at').single();if(error)throw error;starWishes.unshift(data);starWishes=starWishes.slice(0,30);renderStarWishes();$('#starInput').value='';sparkle(innerWidth/2,innerHeight*.24,'#fff0a8');toast('🌠 你的愿望已经升上星空！');}
     catch(e){console.error(e);toast('愿望发送失败，请稍后重试');}
     finally{btn.disabled=false;btn.textContent='点亮愿望';}
   });
@@ -478,6 +559,56 @@ body.mode-warm .garland{stroke:#ffcc65}
     const a=document.createElement('a');a.download='我的圣诞贺卡.png';a.href=canvas.toDataURL('image/png');a.click();toast('💝 贺卡已生成，正在保存图片');closeFeature(cardModal);
   });
   function wrapCanvasText(ctx,text,maxWidth){const chars=[...text],lines=[];let line='';for(const ch of chars){const test=line+ch;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=ch;}else line=test;}if(line)lines.push(line);return lines.slice(0,5);}
+
+
+  // ===== 第三阶段：Christmas Memory 圣诞记忆博物馆 =====
+  const museumModal=$('#museumModal');
+  const museumTabs=$('#museumTabs');
+  const openMuseum=()=>{museumModal.classList.add('show');loadMemories();loadAlbum();refreshChallenge();refreshRecap();};
+  $('#museumBtn').addEventListener('click',openMuseum);
+  $('#closeMuseum').addEventListener('click',()=>closeFeature(museumModal));
+  museumModal.addEventListener('click',e=>{if(e.target===museumModal)closeFeature(museumModal)});
+  museumTabs.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;museumTabs.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.museum-view').forEach(x=>x.classList.toggle('active',x.id==='view-'+b.dataset.tab));if(b.dataset.tab==='album')loadAlbum();if(b.dataset.tab==='challenge')refreshChallenge();if(b.dataset.tab==='recap')refreshRecap();});
+  const needDB=()=>{if(!supabaseReady){toast('请先配置 Supabase 并执行最新版 SQL');return false;}return true;};
+  const safeText=v=>escapeHTML(v??'');
+  const localKey='christmas_my_capsules';
+  const saveCapsuleRef=(id,token,title)=>{const a=JSON.parse(localStorage.getItem(localKey)||'[]');a.unshift({id,token,title});localStorage.setItem(localKey,JSON.stringify(a.slice(0,30)));};
+  const randomToken=()=>{const bytes=new Uint8Array(32);crypto.getRandomValues(bytes);return btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
+  const isoNow=()=>new Date().toISOString();
+  // Time capsule: token hash only stored server-side; private table has no anon SELECT policy.
+  $('#capsuleDate').min=new Date(Date.now()+86400000).toISOString().slice(0,10);
+  $('#capsuleDate').value=new Date(new Date().getFullYear()+1,11,25).toISOString().slice(0,10);
+  $('#createCapsule').addEventListener('click',async()=>{
+    if(!needDB())return;const title=$('#capsuleTitle').value.trim()||'写给未来的信',content=$('#capsuleContent').value.trim(),date=$('#capsuleDate').value;
+    if(!content||content.length>3000){toast('请填写信件内容（最多 3000 字）');return;}if(!date||new Date(date+'T00:00:00')<=new Date()){toast('开启日期必须晚于今天');return;}
+    const token=randomToken(),btn=$('#createCapsule');btn.disabled=true;btn.textContent='正在封存…';
+    try{const {data,error}=await db.rpc('christmas_create_capsule',{p_title:title,p_content:content,p_unlock_at:new Date(date+'T00:00:00').toISOString(),p_token:token});if(error)throw error;const id=typeof data==='string'?data:data?.id;saveCapsuleRef(id,token,title);$('#capsuleResult').innerHTML=`<b>封存成功。</b><br>编号：${safeText(id)}<br>访问口令：<code>${safeText(token)}</code><br><small>请立即复制并妥善保存口令。关闭页面后不会再次显示。</small><br><button class="museum-action" id="copyCapsuleToken">复制编号和口令</button>`;$('#copyCapsuleToken').onclick=()=>GenUICopyFallback(`胶囊编号：${id}\n访问口令：${token}`);$('#capsuleContent').value='';toast('🔒 时光胶囊已封存');}
+    catch(e){console.error(e);$('#capsuleResult').textContent='封存失败：请确认已执行最新版 SQL。';toast('时光胶囊创建失败');}finally{btn.disabled=false;btn.textContent='封存这封信';}
+  });
+  function GenUICopyFallback(text){if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>toast('已复制胶囊凭据')).catch(()=>toast('复制失败，请手动选择复制'));else toast('请手动选择复制凭据');}
+  $('#openCapsule').addEventListener('click',async()=>{if(!needDB())return;const id=$('#openCapsuleId').value.trim(),token=$('#openCapsuleToken').value.trim();if(!id||!token){toast('请填写胶囊编号和访问口令');return;}try{const {data,error}=await db.rpc('christmas_open_capsule',{p_id:id,p_token:token});if(error)throw error;const row=Array.isArray(data)?data[0]:data;if(!row){$('#openedCapsule').textContent='胶囊不存在、口令错误或尚未到开启日期。';return;}$('#openedCapsule').innerHTML=`<b>${safeText(row.title)}</b><p>${safeText(row.content)}</p><small>开启时间：${safeText(formatWishTime(row.unlock_at))}</small><button class="museum-action" id="deleteCapsule">永久删除这封信</button>`;$('#deleteCapsule').onclick=async()=>{if(!confirm('确定永久删除这封时光胶囊吗？此操作不可恢复。'))return;const {data,error}=await db.rpc('christmas_delete_capsule',{p_id:id,p_token:token});if(error||!data){toast('删除失败，请核对访问口令');return;}$('#openedCapsule').textContent='这封时光胶囊已永久删除。';localStorage.setItem(localKey,JSON.stringify(JSON.parse(localStorage.getItem(localKey)||'[]').filter(x=>x.id!==id)));toast('胶囊已删除');};}
+    catch(e){console.error(e);$('#openedCapsule').textContent='无法开启：可能口令错误、编号无效或尚未到开启日期。';}});
+  // Memory tree
+  async function loadMemories(){if(!needDB())return;try{const {data,error}=await db.from('christmas_memories').select('id,title,story,color,x,y,created_at').order('created_at',{ascending:false}).limit(80);if(error)throw error;const list=$('#memoryList');list.innerHTML=(data||[]).map(m=>`<div class="museum-item" data-memory="${m.id}">🎄 <b>${safeText(m.title)}</b><br>${safeText(m.story)}<small>${safeText(formatWishTime(m.created_at))}</small></div>`).join('')||'<div class="museum-item">还没有记忆，留下第一颗记忆球吧。</div>';const layer=$('#treeSvgDecorations');(data||[]).forEach(m=>{if(layer.querySelector(`[data-memory-id="${m.id}"]`))return;const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('data-memory-id',m.id);g.style.pointerEvents='auto';g.style.cursor='pointer';g.addEventListener('click',ev=>{ev.stopPropagation();showWishOnTree(m.title+'：'+m.story);});const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',m.x);c.setAttribute('cy',m.y);c.setAttribute('r','8');c.setAttribute('fill',m.color);c.setAttribute('stroke','#fff0c2');c.setAttribute('stroke-width','1.5');c.style.filter=`drop-shadow(0 0 7px ${m.color})`;g.append(c);layer.append(g);});}
+    catch(e){console.error(e);$('#memoryList').innerHTML='<div class="museum-item">记忆树加载失败，请检查 SQL。</div>';}}
+  $('#addMemory').addEventListener('click',async()=>{if(!needDB())return;const title=$('#memoryTitle').value.trim(),story=$('#memoryStory').value.trim();if(!title||!story){toast('请填写记忆标题和故事');return;}const x=90+Math.floor(Math.random()*240),y=180+Math.floor(Math.random()*330);try{const {error}=await db.from('christmas_memories').insert({title,story,color:$('#memoryColor').value,x,y,owner_id:visitorId});if(error)throw error;$('#memoryTitle').value='';$('#memoryStory').value='';await loadMemories();toast('🌲 这段记忆已经挂上树梢');}catch(e){console.error(e);toast('记忆保存失败');}});
+  // Public photo album. Storage bucket is public by design; user consent is shown above.
+  async function loadAlbum(){if(!supabaseReady)return;try{const {data,error}=await db.from('christmas_albums').select('id,caption,image_url,created_at').order('created_at',{ascending:false}).limit(40);if(error)throw error;$('#albumList').innerHTML=(data||[]).map(a=>`<article class="museum-item"><img class="museum-photo" src="${safeText(a.image_url)}" alt="年度相册照片" loading="lazy"><div>${safeText(a.caption||'一段圣诞记忆')}</div><small>${safeText(formatWishTime(a.created_at))}</small></article>`).join('')||'<div class="museum-item">相册还空着，上传一张照片开启回忆。</div>';}catch(e){console.error(e);$('#albumList').innerHTML='<div class="museum-item">相册加载失败，请检查 Storage bucket 和 SQL 配置。</div>';}}
+  $('#uploadAlbum').addEventListener('click',async()=>{if(!needDB())return;const file=$('#albumFile').files[0];if(!file){toast('请先选择一张照片');return;}if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){toast('仅支持 JPG、PNG、WebP，且不超过 5MB');return;}const btn=$('#uploadAlbum');btn.disabled=true;btn.textContent='正在上传…';try{const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path=`${visitorId}/${crypto.randomUUID()}.${ext}`;const {error:upErr}=await db.storage.from('christmas-album').upload(path,file,{contentType:file.type,upsert:false});if(upErr)throw upErr;const {data:pub}=db.storage.from('christmas-album').getPublicUrl(path);const {error}=await db.from('christmas_albums').insert({caption:$('#albumCaption').value.trim(),image_url:pub.publicUrl,storage_path:path,owner_id:visitorId});if(error)throw error;$('#albumFile').value='';$('#albumCaption').value='';await loadAlbum();toast('📷 照片已加入年度相册');}catch(e){console.error(e);toast('上传失败，请确认已创建公开相册 Bucket');}finally{btn.disabled=false;btn.textContent='上传到年度相册';}});
+  // Anonymous encouragement letters
+  async function loadLetters(){const {data,error}=await db.from('christmas_letters').select('id,content,created_at,likes').order('created_at',{ascending:false}).limit(100);if(error)throw error;$('#letterCount').textContent=`信箱里已有 ${data.length} 封暖心信`;return data||[];}
+  $('#sendLetter').addEventListener('click',async()=>{if(!needDB())return;const content=$('#letterContent').value.trim();if(!content){toast('先写下一句鼓励吧');return;}try{const {error}=await db.from('christmas_letters').insert({content,owner_id:visitorId});if(error)throw error;$('#letterContent').value='';$('#letterResult').textContent='💌 你的暖心信已投递，愿它恰好被需要的人读到。';await loadLetters();toast('暖心信已投递');}catch(e){console.error(e);toast('投递失败');}});
+  $('#drawLetter').addEventListener('click',async()=>{if(!needDB())return;try{const letters=await loadLetters();if(!letters.length){$('#letterResult').textContent='信箱里还没有来信，先写一封吧。';return;}const letter=letters[Math.floor(Math.random()*letters.length)];$('#letterResult').innerHTML=`“${safeText(letter.content)}”<small>来自一位陌生朋友 · ${safeText(formatWishTime(letter.created_at))}</small><button class="museum-action" id="likeLetter">♡ 送出一颗心（${letter.likes||0}）</button>`;$('#likeLetter').onclick=async()=>{const {data,error}=await db.rpc('christmas_like_letter',{p_letter_id:letter.id,p_visitor_id:visitorId});if(error||!data){toast('你可能已经为这封信点过赞');return;}toast('❤️ 你的回应已送达');};}catch(e){console.error(e);toast('信箱暂时无法连接');}});
+  // Collective challenge count includes wishes, stars, memories and letters.
+  async function refreshChallenge(){if(!needDB())return;try{const tables=['christmas_wishes','christmas_stars','christmas_ornaments','christmas_memories','christmas_letters'];let total=0;for(const t of tables){const {count,error}=await db.from(t).select('*',{count:'exact',head:true});if(error)throw error;total+=count||0;}const goal=1000,progress=Math.min(100,total/goal*100);$('#challengeCount').textContent=total.toLocaleString('zh-CN');$('#challengeBar').style.width=progress+'%';const milestone=total>=1000?'🎆 已达成 1000 份温暖！一起解锁烟花庆典。':total>=500?'下一站：1000 份温暖':total>=100?'下一站：500 份温暖':'距离第一个里程碑 100 份温暖还有 '+Math.max(0,100-total)+' 份';$('#challengeMilestone').textContent=milestone;if(total>=1000)for(let i=0;i<3;i++)setTimeout(()=>launchFirework(innerWidth*(.25+i*.25),innerHeight*.3),i*350);}catch(e){console.error(e);$('#challengeMilestone').textContent='进度读取失败，请检查 SQL / RLS。';}}
+  $('#refreshChallenge').addEventListener('click',refreshChallenge);
+  // Personal certificate stored locally. Serial is stable on this browser.
+  $('#makeCertificate').addEventListener('click',()=>{const serial=localStorage.getItem('christmas_certificate')||('XMAS-'+new Date().getFullYear()+'-'+crypto.randomUUID().slice(0,8).toUpperCase());localStorage.setItem('christmas_certificate',serial);const name=$('#certificateName').value.trim()||'一位温暖的访客';$('#certificateSerial').textContent='纪念编号：'+serial+' · '+name;const c=document.createElement('canvas');c.width=1400;c.height=990;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,1400,990);g.addColorStop(0,'#092d28');g.addColorStop(1,'#07151e');x.fillStyle=g;x.fillRect(0,0,1400,990);x.strokeStyle='#d8b66a';x.lineWidth=8;x.strokeRect(45,45,1310,900);x.lineWidth=2;x.strokeRect(65,65,1270,860);x.textAlign='center';x.fillStyle='#ffe6a8';x.font='58px Georgia';x.fillText('CHRISTMAS MEMORY',700,250);x.font='34px serif';x.fillText('圣诞记忆博物馆 · 参与纪念证书',700,340);x.font='52px serif';x.fillText(name,700,500);x.font='28px Georgia';x.fillText('感谢你为这个世界留下一点温暖',700,600);x.font='25px Georgia';x.fillText(serial,700,730);x.font='24px Georgia';x.fillText(new Date().toLocaleDateString('zh-CN'),700,810);const a=document.createElement('a');a.download='Christmas-Memory-Certificate.png';a.href=c.toDataURL('image/png');a.click();toast('🏅 专属纪念证书已生成');});
+  // Personal recap: entries carrying this browser's anonymous visitor id.
+  async function refreshRecap(){if(!supabaseReady){$('#recapStats').innerHTML='<div class="museum-item">请先配置 Supabase。</div>';return;}try{const specs=[['祝福','christmas_wishes','content'],['记忆球','christmas_memories','title'],['照片','christmas_albums','caption'],['暖心信','christmas_letters','content'],['愿望','christmas_stars','content'],['装饰','christmas_ornaments','color']];let rows=[];for(const [label,table,field] of specs){const {data,error}=await db.from(table).select(`id,${field},created_at`).eq('owner_id',visitorId).order('created_at',{ascending:false}).limit(30);if(error)throw error;(data||[]).forEach(r=>rows.push({label,text:r[field]||label,created_at:r.created_at}));}const capsules=JSON.parse(localStorage.getItem(localKey)||'[]');rows.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));$('#recapStats').innerHTML=`<div class="museum-item">${rows.length}<small>云端记忆记录</small></div><div class="museum-item">${capsules.length}<small>本设备创建的时光胶囊</small></div>`;$('#recapList').innerHTML=rows.map(r=>`<div class="museum-item">✦ ${safeText(r.label)}：${safeText(r.text)}<small>${safeText(formatWishTime(r.created_at))}</small></div>`).join('')||'<div class="museum-item">还没有找到本设备创建的记录，去留下第一段回忆吧。</div>';if(capsules.length){$('#recapList').innerHTML+=capsules.map((c,i)=>`<div class="museum-item">🔒 时光胶囊：${safeText(c.title)}<small>编号 ${safeText(c.id)} · 口令保存在此设备</small><button class="museum-action" data-capsule-index="${i}">载入编号和口令</button></div>`).join('');$('#recapList').querySelectorAll('[data-capsule-index]').forEach(b=>b.onclick=()=>{const c=capsules[Number(b.dataset.capsuleIndex)];$('#openCapsuleId').value=c.id;$('#openCapsuleToken').value=c.token;museumTabs.querySelector('[data-tab="capsule"]').click();toast('已载入胶囊信息');});}}catch(e){console.error(e);$('#recapStats').innerHTML='<div class="museum-item">读取失败，请检查最新版 SQL 是否执行。</div>';}}
+  $('#refreshRecap').addEventListener('click',refreshRecap);
+  // Realtime refresh for newly shared memory objects.
+  if(supabaseReady){let live=db.channel('christmas-memory-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'christmas_memories'},()=>{if(museumModal.classList.contains('show'))loadMemories();});['christmas_wishes','christmas_stars','christmas_ornaments','christmas_memories','christmas_albums','christmas_letters'].forEach(table=>{live=live.on('postgres_changes',{event:'INSERT',schema:'public',table},()=>{if($('#view-challenge').classList.contains('active'))refreshChallenge();if($('#view-recap').classList.contains('active'))refreshRecap();});});live.subscribe();}
 
   $('#confirmModal').addEventListener('click', async () => {
     if (modalMode !== 'wish') { closeModal(); return; }
