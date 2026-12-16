@@ -81,6 +81,26 @@ body.mode-blue .ground-glow{background:#78cfff;opacity:.35}
 body.mode-warm .garland{stroke:#ffcc65}
 @media(max-height:720px){.scene{height:65dvh;top:44%}.header{top:max(12px,env(safe-area-inset-top))}.kicker{font-size:8px}h1{font-size:21px}.gifts{bottom:20%}.ground-glow{bottom:19%}.controls{bottom:calc(max(28px,env(safe-area-inset-bottom)) + 17px);gap:6px}.action{min-height:51px;border-radius:14px}.action .ico{font-size:17px}}
 @media(min-width:700px){.scene{height:68dvh}.controls{width:420px}.gifts{bottom:19%}}
+
+/* 第二阶段：DIY、许愿星、贺卡 */
+.feature-modal{position:absolute;inset:0;z-index:48;display:none;align-items:center;justify-content:center;padding:20px;background:#020b0bdc;backdrop-filter:blur(13px)}
+.feature-modal.show{display:flex}
+.feature-panel{width:min(92vw,440px);max-height:82dvh;overflow:auto;padding:22px 18px 17px;border:1px solid #f6dda477;border-radius:23px;background:linear-gradient(145deg,#1b3937f7,#0a2024f7);box-shadow:0 20px 70px #0009;text-align:center}
+.feature-panel h2{margin:0 0 8px;color:#ffe6a8;font-size:21px;font-weight:400;letter-spacing:2px}
+.feature-panel p{margin:7px 0 15px;color:#d4dfd2;font-size:13px;line-height:1.75}
+.feature-panel input,.feature-panel textarea{width:100%;padding:12px;border:1px solid #f4d99477;border-radius:12px;background:#071a1dcc;color:#fff4d4;outline:none;text-align:center;font-size:14px}
+.feature-panel textarea{min-height:80px;resize:vertical;text-align:left}
+.feature-actions{display:flex;gap:9px;margin-top:14px}
+.feature-actions button,.palette button{border:1px solid #f3d58a66;border-radius:12px;padding:11px 12px;color:#ffe9b8;background:#ffffff12;cursor:pointer}
+.feature-actions button.primary{background:linear-gradient(135deg,#d7aa54,#8f642b);color:#1b2119;border:0;font-weight:700}
+.palette{display:flex;justify-content:center;gap:12px;margin:14px 0;flex-wrap:wrap}
+.palette button{width:37px;height:37px;padding:0;border-radius:50%;font-size:0;border:2px solid #ffffff77}
+.palette button.selected{outline:2px solid #ffe7a0;outline-offset:3px}
+.feature-list{display:flex;flex-direction:column;gap:8px;max-height:220px;overflow:auto;text-align:left;margin-top:12px}
+.feature-wish{padding:10px 12px;border:1px solid #f6dda44a;border-radius:12px;color:#fff0c7;background:#ffffff0b;font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+.feature-wish small{display:block;color:#b9c9bc;font-size:10px;margin-top:4px}
+#treeSvgDecorations{pointer-events:none}
+@media(max-height:720px){.feature-panel{max-height:86dvh;padding:17px 15px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
 
 /* 圣诞祝福墙 */
@@ -141,7 +161,7 @@ body.mode-warm .garland{stroke:#ffcc65}
         <g><path d="M125 493v-12" stroke="#e6c66f" stroke-width="2"/><circle cx="125" cy="506" r="10" fill="url(#redBall)"/></g>
         <g><path d="M305 300v-12" stroke="#e6c66f" stroke-width="2"/><circle cx="305" cy="313" r="10" fill="url(#goldBall)"/></g>
       </g>
-      <g id="bulbs"></g>
+      <g id="bulbs"></g><g id="treeSvgDecorations"></g>
       <g stroke="#fff4d1" stroke-width="2" stroke-linecap="round" opacity=".9"><g transform="translate(175 300)"><path d="M0-10v20M-9-5l18 10M9-5L-9 5"/></g><g transform="translate(282 435)"><path d="M0-10v20M-9-5l18 10M9-5L-9 5"/></g><g transform="translate(190 410)"><path d="M0-8v16M-7-4l14 8M7-4L-7 4"/></g></g>
     </svg>
   </main>
@@ -171,12 +191,38 @@ body.mode-warm .garland{stroke:#ffcc65}
     </div>
   </div>
 
+
+  <div class="feature-modal" id="decorateModal" role="dialog" aria-modal="true">
+    <div class="feature-panel"><h2>装饰我们的圣诞树</h2><p>先选择一颗装饰球，再点击树上的位置。你的装饰会同步给其他访客。</p>
+      <div class="palette" id="ornamentPalette"><button style="background:#e84b4b" data-color="#e84b4b" aria-label="红色"></button><button style="background:#f4cf68" data-color="#f4cf68" aria-label="金色"></button><button style="background:#58b98b" data-color="#58b98b" aria-label="绿色"></button><button style="background:#69bde8" data-color="#69bde8" aria-label="蓝色"></button><button style="background:#d98be8" data-color="#d98be8" aria-label="紫色"></button><button style="background:#fff0c2" data-color="#fff0c2" aria-label="珍珠白"></button></div>
+      <div class="feature-list" id="ornamentStatus"><div class="feature-wish">选择颜色后，点击圣诞树即可挂上装饰。</div></div>
+      <div class="feature-actions"><button id="closeDecorate">完成</button><button class="primary" id="clearDecorateHint">怎么装饰？</button></div>
+    </div>
+  </div>
+  <div class="feature-modal" id="starModal" role="dialog" aria-modal="true">
+    <div class="feature-panel"><h2>把愿望送上星空</h2><p>匿名写下一个愿望，让它成为夜空中的一颗星。</p>
+      <textarea id="starInput" maxlength="100" placeholder="我希望……"></textarea>
+      <div class="feature-actions"><button id="closeStar">稍后再说</button><button class="primary" id="sendStar">点亮愿望</button></div>
+      <div class="feature-list" id="starList"><div class="feature-wish">正在收集星星愿望…</div></div>
+    </div>
+  </div>
+  <div class="feature-modal" id="cardModal" role="dialog" aria-modal="true">
+    <div class="feature-panel"><h2>制作专属圣诞贺卡</h2><p>写下想送给朋友或家人的祝福，生成一张可以保存的圣诞贺卡。</p>
+      <input id="cardTo" maxlength="24" placeholder="送给谁？（例如：亲爱的朋友）">
+      <textarea id="cardMessage" maxlength="100" placeholder="愿你平安喜乐，所愿皆成真……"></textarea>
+      <div class="feature-actions"><button id="closeCard">取消</button><button class="primary" id="makeCard">生成贺卡图片</button></div>
+    </div>
+  </div>
   <div class="controls" aria-label="圣诞树互动功能">
     <button class="action" id="giftBtn"><span class="ico">🎁</span><span>拆礼物</span></button>
     <button class="action" id="lightBtn"><span class="ico">💡</span><span>灯光模式</span></button>
     <button class="action active" id="snowBtn"><span class="ico">❄️</span><span>飘雪中</span></button>
     <button class="action" id="wishBtn"><span class="ico">💌</span><span>写祝福</span></button>
     <button class="action" id="wallBtn"><span class="ico">📜</span><span>祝福墙</span></button>
+    <button class="action" id="decorateBtn"><span class="ico">🎀</span><span>装饰圣诞树</span></button>
+    <button class="action" id="starWishBtn"><span class="ico">🌠</span><span>许愿星空</span></button>
+    <button class="action" id="dailyGiftBtn"><span class="ico">🎁</span><span>每日礼物</span></button>
+    <button class="action" id="cardBtn"><span class="ico">💝</span><span>制作贺卡</span></button>
     <button class="action" id="fireBtn"><span class="ico">🎆</span><span>放烟花</span></button>
     <button class="action" id="starBtn"><span class="ico">⭐</span><span>点亮星星</span></button>
     <button class="action" id="musicBtn"><span class="ico">♫</span><span>播放音乐</span></button>
@@ -189,7 +235,7 @@ body.mode-warm .garland{stroke:#ffcc65}
   // ===== Supabase 配置：部署前替换为自己的 Project URL 和 anon public key =====
   // 只能填写 anon/public key，严禁填写 service_role key。
   window.CHRISTMAS_SUPABASE_URL = "https://vxlijfxqwbnrlwzsvgak.supabase.co";
-  window.CHRISTMAS_SUPABASE_ANON_KEY = "sb_publishable_gwonZqnICeP69t2lFkLdGQ_dU4W6XUd";
+  window.CHRISTMAS_SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
 </script>
 
 <script>
@@ -349,6 +395,90 @@ body.mode-warm .garland{stroke:#ffcc65}
     setWallStatus('填写 Supabase 配置并执行 SQL 后，即可开始收集祝福。');
   }
 
+
+  // ===== 第二阶段功能：DIY 圣诞树、许愿星空、每日礼物、贺卡 =====
+  const decorateModal=$('#decorateModal'), starModal=$('#starModal'), cardModal=$('#cardModal');
+  let decorateMode=false, selectedOrnamentColor='#e84b4b', sharedOrnaments=[], starWishes=[];
+  const ornamentLayer=$('#treeSvgDecorations');
+  function closeFeature(modal){modal.classList.remove('show');}
+  function renderOrnaments(){
+    ornamentLayer.innerHTML='';
+    sharedOrnaments.forEach(o=>{
+      const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+      const stem=document.createElementNS('http://www.w3.org/2000/svg','path');
+      stem.setAttribute('d',`M${o.x} ${o.y-15}v5`);stem.setAttribute('stroke','#f5d58a');stem.setAttribute('stroke-width','2');
+      const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',o.x);c.setAttribute('cy',o.y);c.setAttribute('r','7');c.setAttribute('fill',o.color);c.setAttribute('stroke','#fff0c2');c.setAttribute('stroke-width','1.4');c.style.filter='drop-shadow(0 0 5px '+o.color+')';
+      g.append(stem,c);ornamentLayer.appendChild(g);
+    });
+    $('#ornamentStatus').innerHTML=`<div class="feature-wish">🎄 这棵树已经挂上 ${sharedOrnaments.length} 颗装饰球。点击树上的任意位置继续装饰。</div>`;
+  }
+  async function loadOrnaments(){
+    if(!supabaseReady){$('#ornamentStatus').innerHTML='<div class="feature-wish">请先配置 Supabase 并执行新版 SQL，才能共享装饰成果。</div>';return;}
+    try{const {data,error}=await db.from('christmas_ornaments').select('id,x,y,color,created_at').order('created_at',{ascending:true}).limit(150);if(error)throw error;sharedOrnaments=data||[];renderOrnaments();}
+    catch(e){console.error(e);$('#ornamentStatus').innerHTML='<div class="feature-wish">装饰数据暂时无法加载，请检查新版 SQL 是否执行成功。</div>';}
+  }
+  $('#decorateBtn').addEventListener('click',()=>{decorateModal.classList.add('show');decorateMode=true;$('#decorateBtn').classList.add('active');loadOrnaments();toast('选择一种颜色，然后点击树上的位置');});
+  $('#closeDecorate').addEventListener('click',()=>{decorateMode=false;$('#decorateBtn').classList.remove('active');closeFeature(decorateModal)});
+  $('#clearDecorateHint').addEventListener('click',()=>toast('点击树冠范围内的位置，就能挂上一颗装饰球 ✨'));
+  $('#ornamentPalette').addEventListener('click',e=>{const b=e.target.closest('button[data-color]');if(!b)return;selectedOrnamentColor=b.dataset.color;$('#ornamentPalette').querySelectorAll('button').forEach(x=>x.classList.toggle('selected',x===b));});
+  $('#ornamentPalette button').classList.add('selected');
+  $('#scene').addEventListener('click',async e=>{
+    if(!decorateMode || e.target.closest('.controls') || e.target.closest('button'))return;
+    const svg=$('#scene svg');if(!svg)return;const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const loc=pt.matrixTransform(svg.getScreenCTM().inverse());
+    if(loc.y<90||loc.y>555||loc.x<30||loc.x>390){toast('请点击圣诞树枝叶范围内的位置');return;}
+    if(!supabaseReady){toast('请先配置 Supabase，才能保存共享装饰');return;}
+    try{const {data,error}=await db.from('christmas_ornaments').insert({x:Math.round(loc.x),y:Math.round(loc.y),color:selectedOrnamentColor}).select('id,x,y,color,created_at').single();if(error)throw error;sharedOrnaments.push(data);renderOrnaments();sparkle(e.clientX,e.clientY,selectedOrnamentColor);toast('🎀 装饰已挂上圣诞树！');}
+    catch(err){console.error(err);toast('装饰保存失败，请稍后重试');}
+  });
+  if(supabaseReady){db.channel('christmas-ornaments-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'christmas_ornaments'},payload=>{if(payload.new&&!sharedOrnaments.some(x=>x.id===payload.new.id)){sharedOrnaments.push(payload.new);renderOrnaments();}}).subscribe();}
+
+  function renderStarWishes(){
+    const list=$('#starList');if(!starWishes.length){list.innerHTML='<div class="feature-wish">还没有愿望点亮星空，来写下第一个吧 ✨</div>';return;}
+    list.innerHTML=starWishes.map(w=>`<div class="feature-wish">⭐ ${escapeHTML(w.content)}<small>匿名愿望 · ${escapeHTML(formatWishTime(w.created_at))}</small></div>`).join('');
+  }
+  async function loadStarWishes(){
+    if(!supabaseReady){$('#starList').innerHTML='<div class="feature-wish">请先配置 Supabase 并执行新版 SQL。</div>';return;}
+    try{const {data,error}=await db.from('christmas_stars').select('id,content,created_at').order('created_at',{ascending:false}).limit(30);if(error)throw error;starWishes=data||[];renderStarWishes();}
+    catch(e){console.error(e);$('#starList').innerHTML='<div class="feature-wish">愿望星空暂时无法连接，请检查新版 SQL。</div>';}
+  }
+  $('#starWishBtn').addEventListener('click',()=>{starModal.classList.add('show');loadStarWishes();});
+  $('#closeStar').addEventListener('click',()=>closeFeature(starModal));
+  $('#sendStar').addEventListener('click',async()=>{
+    const content=$('#starInput').value.trim();if(!content){$('#starInput').focus();return;}if(!supabaseReady){toast('请先配置 Supabase');return;}
+    const btn=$('#sendStar');btn.disabled=true;btn.textContent='正在点亮…';
+    try{const {data,error}=await db.from('christmas_stars').insert({content}).select('id,content,created_at').single();if(error)throw error;starWishes.unshift(data);starWishes=starWishes.slice(0,30);renderStarWishes();$('#starInput').value='';sparkle(innerWidth/2,innerHeight*.24,'#fff0a8');toast('🌠 你的愿望已经升上星空！');}
+    catch(e){console.error(e);toast('愿望发送失败，请稍后重试');}
+    finally{btn.disabled=false;btn.textContent='点亮愿望';}
+  });
+  if(supabaseReady){db.channel('christmas-stars-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'christmas_stars'},payload=>{if(payload.new&&!starWishes.some(x=>x.id===payload.new.id)){starWishes.unshift(payload.new);starWishes=starWishes.slice(0,30);renderStarWishes();}}).subscribe();}
+
+  // 每日礼物：按浏览器本地日期限制每天开启一次（不需要额外数据库表）。
+  $('#dailyGiftBtn').addEventListener('click',()=>{
+    const today=new Date().toLocaleDateString('en-CA');const key='christmas_daily_gift_'+today;
+    if(localStorage.getItem(key)){toast('🎁 今天的礼物已经拆开啦，明天再来看看！');return;}
+    const gifts=['愿你新的一年，平安喜乐，万事胜意。','愿所有等待都有回应，所有美好都如期而至。','愿你被温柔以待，也有勇气奔赴热爱。','愿这个冬天有人陪伴，来年一路繁花。','愿好运像雪花一样，悄悄落在你身边。'];
+    const message=gifts[Math.floor(Math.random()*gifts.length)];localStorage.setItem(key,'opened');
+    const boxes=$('#giftBoxes');boxes.classList.add('opened');toast('🎁 今日惊喜：'+message);for(let i=0;i<5;i++)setTimeout(()=>{sparkle(innerWidth/2+(i-2)*34,innerHeight*.72,'#ffe19a');},i*130);
+  });
+
+  $('#cardBtn').addEventListener('click',()=>cardModal.classList.add('show'));
+  $('#closeCard').addEventListener('click',()=>closeFeature(cardModal));
+  $('#makeCard').addEventListener('click',()=>{
+    const to=$('#cardTo').value.trim()||'亲爱的朋友';const message=$('#cardMessage').value.trim()||'愿你平安喜乐，所愿皆成真。';
+    const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=1500;const c=canvas.getContext('2d');
+    const grad=c.createLinearGradient(0,0,1200,1500);grad.addColorStop(0,'#0c342e');grad.addColorStop(.55,'#102a31');grad.addColorStop(1,'#06171d');c.fillStyle=grad;c.fillRect(0,0,1200,1500);
+    c.strokeStyle='#d9b76d';c.lineWidth=8;c.strokeRect(55,55,1090,1390);c.strokeStyle='#f5e3ae';c.lineWidth=2;c.strokeRect(78,78,1044,1344);
+    for(let i=0;i<100;i++){const x=Math.random()*1200,y=Math.random()*1500;c.fillStyle=i%3?'#fff0c2':'#e9c36b';c.globalAlpha=.25+Math.random()*.65;c.beginPath();c.arc(x,y,1+Math.random()*3,0,Math.PI*2);c.fill();}c.globalAlpha=1;
+    c.textAlign='center';c.fillStyle='#ffe6a8';c.font='54px Georgia, serif';c.fillText('MERRY CHRISTMAS',600,300);
+    c.fillStyle='#e9c36b';c.font='34px serif';c.fillText('✦  圣  诞  快  乐  ✦',600,390);
+    c.fillStyle='#fff0c2';c.font='48px "Noto Serif SC", serif';c.fillText('致 '+to,600,600);
+    c.fillStyle='#fff4d7';c.font='36px "Noto Serif SC", serif';const lines=wrapCanvasText(c,message,760);lines.forEach((line,i)=>c.fillText(line,600,730+i*66));
+    c.fillStyle='#d9b76d';c.font='30px Georgia, serif';c.fillText('WISH YOU JOY & WONDER',600,1250);
+    c.fillStyle='#ffe6a8';c.font='100px serif';c.fillText('✦',600,1050);
+    const a=document.createElement('a');a.download='我的圣诞贺卡.png';a.href=canvas.toDataURL('image/png');a.click();toast('💝 贺卡已生成，正在保存图片');closeFeature(cardModal);
+  });
+  function wrapCanvasText(ctx,text,maxWidth){const chars=[...text],lines=[];let line='';for(const ch of chars){const test=line+ch;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=ch;}else line=test;}if(line)lines.push(line);return lines.slice(0,5);}
+
   $('#confirmModal').addEventListener('click', async () => {
     if (modalMode !== 'wish') { closeModal(); return; }
     const value = input.value.trim();
@@ -377,7 +507,7 @@ body.mode-warm .garland{stroke:#ffcc65}
   function startMusic(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC){toast('当前浏览器暂不支持背景音乐');return}audioCtx=audioCtx||new AC();audioCtx.resume();const notes=[659.25,783.99,880,783.99,659.25,587.33,523.25,587.33,659.25,783.99,659.25,587.33];let idx=0;musicTimer=setInterval(()=>{if(!musicOn)return;const now=audioCtx.currentTime,freq=notes[idx++%notes.length];const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='sine';osc.frequency.value=freq;gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.055,now+.035);gain.gain.exponentialRampToValueAtTime(.0001,now+.48);osc.connect(gain);gain.connect(audioCtx.destination);osc.start(now);osc.stop(now+.5);},500)}
   $('#musicBtn').addEventListener('click',()=>{musicOn=!musicOn;const btn=$('#musicBtn');if(musicOn){startMusic();btn.classList.add('active');btn.querySelector('span:last-child').textContent='关闭音乐';toast('♫ 圣诞旋律已开启')}else{clearInterval(musicTimer);btn.classList.remove('active');btn.querySelector('span:last-child').textContent='播放音乐';toast('音乐已关闭')}});
   // 点按场景也有微光，但不拦截按钮操作
-  $('#scene').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=app.getBoundingClientRect();sparkle(e.clientX-r.left,e.clientY-r.top,'#ffe7a6')});
+  $('#scene').addEventListener('pointerdown',e=>{if(e.target.closest('button')||decorateMode)return;const r=app.getBoundingClientRect();sparkle(e.clientX-r.left,e.clientY-r.top,'#ffe7a6')});
   // 动态视口高度适配移动浏览器地址栏
   const setHeight=()=>document.documentElement.style.setProperty('--vh',innerHeight+'px');setHeight();addEventListener('resize',setHeight);
 })();
