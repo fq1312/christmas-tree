@@ -135,6 +135,7 @@ body.mode-warm .garland{stroke:#ffcc65}
 .museum-item{border:1px solid #e8cf8b44;border-radius:13px;padding:11px;background:#ffffff0b;color:#fff0c7;font-size:12px;line-height:1.65;overflow-wrap:anywhere}
 .museum-item small{display:block;color:#b9c9bc;margin-top:5px}
 .museum-action{width:100%;border:0;border-radius:12px;padding:11px;background:linear-gradient(135deg,#d7aa54,#8f642b);color:#17251d;font-weight:700;margin:6px 0;cursor:pointer}
+.capsule-error{white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;color:#ffd4c8;background:#2a1717;border:1px solid #a85c4c66;border-radius:10px;padding:10px;font:12px/1.5 ui-monospace,monospace;max-height:180px;overflow:auto}
 .museum-muted{color:#c4d1c7;font-size:12px;line-height:1.7}
 .museum-progress{height:9px;border-radius:99px;background:#ffffff18;overflow:hidden;margin:10px 0}.museum-progress i{display:block;height:100%;background:linear-gradient(90deg,#d8a94f,#fff0ad);width:0%}
 .museum-photo{width:100%;aspect-ratio:1.2;object-fit:cover;border-radius:10px;margin-bottom:6px}
@@ -315,7 +316,7 @@ body.mode-warm .garland{stroke:#ffcc65}
   // ===== Supabase 配置：部署前替换为自己的 Project URL 和 anon public key =====
   // 只能填写 anon/public key，严禁填写 service_role key。
   window.CHRISTMAS_SUPABASE_URL = "https://vxlijfxqwbnrlwzsvgak.supabase.co";
-  window.CHRISTMAS_SUPABASE_ANON_KEY = "sb_publishable_gwonZqnICeP69t2lFkLdGQ_dU4W6XUd";
+  window.CHRISTMAS_SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
 </script>
 
 <script>
@@ -583,7 +584,16 @@ body.mode-warm .garland{stroke:#ffcc65}
     if(!content||content.length>3000){toast('请填写信件内容（最多 3000 字）');return;}if(!date||new Date(date+'T00:00:00')<=new Date()){toast('开启日期必须晚于今天');return;}
     const token=randomToken(),btn=$('#createCapsule');btn.disabled=true;btn.textContent='正在封存…';
     try{const {data,error}=await db.rpc('christmas_create_capsule',{p_title:title,p_content:content,p_unlock_at:new Date(date+'T00:00:00').toISOString(),p_token:token});if(error)throw error;const id=typeof data==='string'?data:data?.id;saveCapsuleRef(id,token,title);$('#capsuleResult').innerHTML=`<b>封存成功。</b><br>编号：${safeText(id)}<br>访问口令：<code>${safeText(token)}</code><br><small>请立即复制并妥善保存口令。关闭页面后不会再次显示。</small><br><button class="museum-action" id="copyCapsuleToken">复制编号和口令</button>`;$('#copyCapsuleToken').onclick=()=>GenUICopyFallback(`胶囊编号：${id}\n访问口令：${token}`);$('#capsuleContent').value='';toast('🔒 时光胶囊已封存');}
-    catch(e){console.error(e);$('#capsuleResult').textContent='封存失败：请确认已执行最新版 SQL。';toast('时光胶囊创建失败');}finally{btn.disabled=false;btn.textContent='封存这封信';}
+    catch(e){
+      console.error('Christmas capsule create failed:',e);
+      const detail=[e?.message,e?.details,e?.hint,e?.code?('错误代码：'+e.code):''].filter(Boolean).join('\n');
+      let advice='请根据下方错误信息处理后重试。';
+      if(e?.code==='PGRST202'||/schema cache|could not find the function/i.test(e?.message||'')) advice="数据库函数未被 Supabase API 识别：请确认已完整执行最新版 SQL，并等待几秒后刷新页面；必要时在 SQL Editor 执行 NOTIFY pgrst, 'reload schema';";
+      else if(e?.code==='42501'||/permission denied/i.test(e?.message||'')) advice='当前 anon 角色没有执行该 RPC 的权限：请重新执行最新版 SQL 中的 GRANT EXECUTE 和 GRANT USAGE 语句。';
+      else if(e?.code==='42883'||/function .*digest.* does not exist/i.test(e?.message||'')) advice='数据库未能解析 pgcrypto 的 digest 函数：请确认 pgcrypto 扩展已安装，并重新执行胶囊函数定义。';
+      $('#capsuleResult').innerHTML='<b>封存失败</b><p>'+safeText(advice)+'</p><pre class="capsule-error">'+safeText(detail||JSON.stringify(e))+'</pre>';
+      toast('时光胶囊创建失败，请查看错误详情');
+    }finally{btn.disabled=false;btn.textContent='封存这封信';}
   });
   function GenUICopyFallback(text){if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>toast('已复制胶囊凭据')).catch(()=>toast('复制失败，请手动选择复制'));else toast('请手动选择复制凭据');}
   $('#openCapsule').addEventListener('click',async()=>{if(!needDB())return;const id=$('#openCapsuleId').value.trim(),token=$('#openCapsuleToken').value.trim();if(!id||!token){toast('请填写胶囊编号和访问口令');return;}try{const {data,error}=await db.rpc('christmas_open_capsule',{p_id:id,p_token:token});if(error)throw error;const row=Array.isArray(data)?data[0]:data;if(!row){$('#openedCapsule').textContent='胶囊不存在、口令错误或尚未到开启日期。';return;}$('#openedCapsule').innerHTML=`<b>${safeText(row.title)}</b><p>${safeText(row.content)}</p><small>开启时间：${safeText(formatWishTime(row.unlock_at))}</small><button class="museum-action" id="deleteCapsule">永久删除这封信</button>`;$('#deleteCapsule').onclick=async()=>{if(!confirm('确定永久删除这封时光胶囊吗？此操作不可恢复。'))return;const {data,error}=await db.rpc('christmas_delete_capsule',{p_id:id,p_token:token});if(error||!data){toast('删除失败，请核对访问口令');return;}$('#openedCapsule').textContent='这封时光胶囊已永久删除。';localStorage.setItem(localKey,JSON.stringify(JSON.parse(localStorage.getItem(localKey)||'[]').filter(x=>x.id!==id)));toast('胶囊已删除');};}
