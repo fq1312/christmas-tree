@@ -142,10 +142,73 @@ body.mode-warm .garland{stroke:#ffcc65}
 .museum-close{float:right;background:none;border:0;color:#ffe8ae;font-size:20px}
 @media(max-width:420px){.museum-grid{grid-template-columns:1fr 1fr}}
 
+
+/* ===== Christmas Wonderland：2.5D 游乐园入口 ===== */
+#parkHub{position:absolute;inset:0;z-index:80;overflow:auto;background:radial-gradient(ellipse at 50% 10%,#245b57 0%,#102f39 42%,#071722 100%);color:#fff4d6;padding:calc(18px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom));}
+#parkHub[hidden],#parkScene[hidden]{display:none!important}
+.park-top{max-width:980px;margin:0 auto 12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.park-brand{font-size:clamp(19px,5vw,29px);letter-spacing:2px;color:#ffe7a6;text-shadow:0 0 18px #f6c85a66}.park-brand small{display:block;font:10px Arial,sans-serif;letter-spacing:3px;color:#c5d9cf;margin-top:5px}
+.park-pill{border:1px solid #f5d58a66;background:#ffffff12;color:#ffe8b2;border-radius:99px;padding:9px 12px;font-size:11px;backdrop-filter:blur(12px)}
+.park-intro{text-align:center;margin:10px auto 16px}.park-intro h2{font-size:clamp(18px,4.5vw,25px);font-weight:400;letter-spacing:4px;margin:8px 0;color:#fff0c5}.park-intro p{font:12px/1.8 Arial,sans-serif;color:#c4d9d0;margin:0}
+.park-map{position:relative;max-width:980px;min-height:610px;margin:auto;border:1px solid #f5d58a55;border-radius:28px;overflow:hidden;background:linear-gradient(155deg,#244f4a 0%,#153b3d 42%,#102d3a 100%);box-shadow:0 22px 70px #0008,inset 0 1px #ffffff20;isolation:isolate}
+.park-map:before{content:"";position:absolute;inset:0;opacity:.38;background-image:radial-gradient(#c7e9d7 1px,transparent 1.5px),radial-gradient(#f8d98d 1px,transparent 1.5px);background-size:38px 38px,73px 73px;background-position:0 0,18px 22px;pointer-events:none}
+.park-map:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,transparent 20%,#061a2488 100%);pointer-events:none;z-index:-1}
+.park-path{position:absolute;inset:7% 8%;width:84%;height:86%;z-index:0;filter:drop-shadow(0 5px 3px #061b25aa)}
+.park-path path{fill:none;stroke:#c7a66c;stroke-width:22;stroke-linecap:round;stroke-linejoin:round;opacity:.82}.park-path .path-edge{stroke:#f4d99c;stroke-width:2;stroke-dasharray:3 13;opacity:.8}
+.park-lake{position:absolute;width:24%;height:17%;left:4%;top:43%;border-radius:50%;background:radial-gradient(ellipse at 35% 30%,#b5f3ed,#398b9a 48%,#174b68 78%);border:5px solid #d5d0a3;box-shadow:inset 0 0 20px #d4ffff88,0 8px 20px #061722aa;transform:rotate(-16deg);z-index:1}
+.park-lake:after{content:"❄  ✧  ❄";position:absolute;inset:35% 0;text-align:center;color:#e9ffff;font-size:clamp(10px,2vw,19px);text-shadow:0 0 12px white}
+.park-tree-center{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);width:clamp(104px,18vw,160px);height:clamp(135px,22vw,190px);z-index:3;text-align:center;filter:drop-shadow(0 8px 10px #061a23aa)}
+.park-tree-center .big-tree{font-size:clamp(76px,13vw,116px);line-height:1.35;filter:drop-shadow(0 0 20px #ffe28a99);animation:parkTreeGlow 2.4s ease-in-out infinite alternate}
+@keyframes parkTreeGlow{to{filter:drop-shadow(0 0 32px #ffe28add);transform:scale(1.035)}}
+.park-tree-center span{display:block;font-size:11px;letter-spacing:2px;color:#ffe9ac;text-shadow:0 2px 8px #000}
+.park-building{position:absolute;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:clamp(86px,15vw,126px);min-height:88px;padding:8px 5px;border:1px solid #ffe7a477;border-radius:17px;background:linear-gradient(145deg,#ffffff29,#ffffff0b);box-shadow:inset 0 1px #ffffff66,0 9px 18px #06182188;backdrop-filter:blur(9px);color:#fff2cf;text-align:center;cursor:pointer;transition:transform .2s,border-color .2s,filter .2s}
+.park-building:hover,.park-building:focus-visible{transform:translateY(-5px) scale(1.04);border-color:#fff0b4;filter:brightness(1.18);outline:none}
+.park-building .emoji{font-size:clamp(28px,5vw,42px);line-height:1.1;filter:drop-shadow(0 0 8px #ffe8a2aa)}.park-building b{font-size:11px;letter-spacing:1px}.park-building small{font:9px Arial,sans-serif;color:#d2e1d3}
+.b-tree{left:50%;top:23%;transform:translateX(-50%);background:linear-gradient(145deg,#b68b3e88,#fff1c21c)}.b-gift{left:8%;top:9%}.b-wish{right:7%;top:10%}.b-ice{left:5%;top:68%}.b-santa{right:6%;top:67%}.b-capsule{left:34%;top:77%}.b-fun{right:31%;top:77%}.b-memory{left:39%;top:5%;transform:translateX(-50%)}
+.park-map-label{position:absolute;z-index:2;bottom:10px;left:0;right:0;text-align:center;font:10px Arial,sans-serif;letter-spacing:2px;color:#d5dfc7;text-shadow:0 2px 8px #000}
+.park-legend{max-width:980px;margin:12px auto 0;display:flex;justify-content:center;flex-wrap:wrap;gap:8px}.park-legend span{font:10px Arial,sans-serif;color:#d2dfd2;border:1px solid #ffffff22;background:#ffffff0c;border-radius:99px;padding:7px 10px}
+.park-foot{text-align:center;color:#9db9ad;font:10px Arial,sans-serif;letter-spacing:1px;margin:14px 0 2px}
+#parkScene{position:absolute;inset:0;z-index:90;overflow:auto;background:radial-gradient(ellipse at 50% 15%,#285b54,#102e38 55%,#071722);padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));}
+.scene-shell{max-width:760px;min-height:100%;margin:auto;border:1px solid #f3d58a66;border-radius:26px;background:linear-gradient(145deg,#ffffff18,#ffffff08);box-shadow:0 20px 65px #0008,inset 0 1px #ffffff2a;padding:clamp(18px,4vw,32px);display:flex;flex-direction:column;align-items:center;text-align:center;backdrop-filter:blur(12px)}
+.scene-back{align-self:flex-start;border:1px solid #f3d58a66;background:#ffffff12;color:#ffe9b8;border-radius:99px;padding:10px 15px;font-size:12px;cursor:pointer}
+.scene-hero{font-size:clamp(64px,15vw,110px);margin:22px 0 6px;filter:drop-shadow(0 0 22px #f9d77c77)}
+.scene-shell h2{font-weight:400;letter-spacing:4px;color:#ffe7a6;margin:8px 0 10px;font-size:clamp(22px,5vw,30px)}
+.scene-shell .scene-desc{max-width:520px;color:#d3e1d6;font-size:13px;line-height:1.9;margin:0 auto 20px}
+.scene-actions{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin-top:10px}
+.scene-action{border:1px solid #f3d58a66;border-radius:15px;padding:14px 10px;color:#ffedc3;background:#ffffff12;cursor:pointer;box-shadow:inset 0 1px #ffffff22;min-height:62px}
+.scene-action:active{transform:scale(.97);background:#f3d58a25}.scene-note{color:#abc6b8;font-size:11px;line-height:1.8;margin-top:auto;padding-top:28px}
+.scene-card{width:100%;text-align:left;border:1px solid #f3d58a44;border-radius:16px;padding:15px;background:#071b2488;color:#e8ead9;margin:8px 0;line-height:1.8;font-size:13px}
+.mini-stars{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px 0}.mini-star{font-size:35px;border:0;background:transparent;filter:drop-shadow(0 0 8px #ffe38a88);cursor:pointer}
+@media(max-width:560px){.park-map{min-height:650px}.park-building{width:91px;min-height:79px}.park-building small{font-size:8px}.b-gift{left:2%;top:10%}.b-wish{right:2%;top:10%}.b-tree{top:29%}.b-memory{left:50%;top:5%}.b-ice{left:1%;top:69%}.b-santa{right:1%;top:69%}.b-capsule{left:23%;top:83%}.b-fun{right:23%;top:83%}.park-lake{left:2%;top:48%;width:28%}.park-tree-center{top:49%}}
+
 </style>
 </head>
 <body class="mode-warm">
 <div id="app">
+  <button id="returnPark" type="button" aria-label="返回圣诞游乐园" style="display:none;position:absolute;z-index:70;top:max(14px,env(safe-area-inset-top));left:14px;border:1px solid #f5d58a88;border-radius:99px;padding:10px 14px;background:#102b2bdd;color:#ffe9b8;backdrop-filter:blur(12px);font-size:11px;letter-spacing:1px;cursor:pointer">← 游乐园地图</button>
+
+  <section id="parkHub" aria-label="圣诞游乐园地图">
+    <div class="park-top"><div class="park-brand">🎄 CHRISTMAS WONDERLAND<small>THE LITTLE WORLD OF CHRISTMAS MAGIC</small></div><button class="park-pill" id="parkMusic">♫ 音乐氛围</button></div>
+    <div class="park-intro"><h2>欢迎来到圣诞梦幻乐园</h2><p>沿着雪路探索这座小镇，点击建筑，开启你的圣诞故事。</p></div>
+    <div class="park-map">
+      <svg class="park-path" viewBox="0 0 800 600" preserveAspectRatio="none" aria-hidden="true"><path d="M400 285 C300 230 200 150 110 105 M400 285 C510 205 620 130 700 110 M400 285 C260 355 160 430 115 510 M400 285 C550 355 640 430 700 510 M400 285 C400 390 400 470 400 555 M400 285 C400 190 400 125 400 55"/><path class="path-edge" d="M400 285 C300 230 200 150 110 105 M400 285 C510 205 620 130 700 110 M400 285 C260 355 160 430 115 510 M400 285 C550 355 640 430 700 510 M400 285 C400 390 400 470 400 555 M400 285 C400 190 400 125 400 55"/></svg>
+      <div class="park-lake"></div>
+      <button class="park-building b-gift" data-scene="gift"><span class="emoji">🏠</span><b>礼物工坊</b><small>GIFT WORKSHOP</small></button>
+      <button class="park-building b-wish" data-scene="wish"><span class="emoji">🕯️</span><b>星空许愿湖</b><small>WISHING LAKE</small></button>
+      <button class="park-building b-memory" data-scene="memory"><span class="emoji">🏛️</span><b>记忆博物馆</b><small>MEMORY MUSEUM</small></button>
+      <button class="park-building b-tree" data-scene="tree"><span class="emoji">🎄</span><b>圣诞中心广场</b><small>CHRISTMAS PLAZA</small></button>
+      <div class="park-tree-center"><div class="big-tree">🎄</div><span>THE MAGIC TREE</span></div>
+      <button class="park-building b-ice" data-scene="ice"><span class="emoji">⛸️</span><b>梦幻冰雪世界</b><small>ICE & SNOW</small></button>
+      <button class="park-building b-santa" data-scene="santa"><span class="emoji">🎅</span><b>圣诞老人小屋</b><small>SANTA'S HOUSE</small></button>
+      <button class="park-building b-capsule" data-scene="capsule"><span class="emoji">⏳</span><b>时光胶囊馆</b><small>TIME CAPSULE</small></button>
+      <button class="park-building b-fun" data-scene="fun"><span class="emoji">🎡</span><b>欢乐游乐场</b><small>FUN PARK</small></button>
+      <div class="park-map-label">✦ SNOWY PATH · FOLLOW THE LIGHTS · FIND YOUR MAGIC ✦</div>
+    </div>
+    <div class="park-legend"><span>❄️ 飘雪小镇</span><span>✨ 8 个主题区域</span><span>🎁 点击建筑探索</span><span>🌟 手机电脑均可访问</span></div>
+    <div class="park-foot">MADE WITH CHRISTMAS MAGIC · TAKE YOUR TIME AND EXPLORE</div>
+  </section>
+  <section id="parkScene" hidden aria-live="polite"><div class="scene-shell"><button class="scene-back" id="sceneBack">← 返回游乐园地图</button><div class="scene-hero" id="sceneEmoji">🎄</div><h2 id="sceneTitle">圣诞中心广场</h2><p class="scene-desc" id="sceneDesc"></p><div id="sceneBody" style="width:100%"></div><div class="scene-note">✦ 每一栋小屋，都藏着一份圣诞惊喜 ✦</div></div></section>
+
   <div class="aurora"></div><div class="stars-bg" id="sky"></div>
   <header class="header"><div class="kicker">✦ A LITTLE CHRISTMAS MAGIC ✦</div><h1>MERRY CHRISTMAS XY</h1><div class="subtitle">愿每一份期待，都有温暖回应</div></header>
   <main class="scene" id="scene" aria-label="闪烁的圣诞树">
@@ -316,7 +379,7 @@ body.mode-warm .garland{stroke:#ffcc65}
   // ===== Supabase 配置：部署前替换为自己的 Project URL 和 anon public key =====
   // 只能填写 anon/public key，严禁填写 service_role key。
   window.CHRISTMAS_SUPABASE_URL = "https://vxlijfxqwbnrlwzsvgak.supabase.co";
-  window.CHRISTMAS_SUPABASE_ANON_KEY = "sb_publishable_gwonZqnICeP69t2lFkLdGQ_dU4W6XUd";
+  window.CHRISTMAS_SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
 </script>
 
 <script>
@@ -653,5 +716,47 @@ body.mode-warm .garland{stroke:#ffcc65}
   const setHeight=()=>document.documentElement.style.setProperty('--vh',innerHeight+'px');setHeight();addEventListener('resize',setHeight);
 })();
 </script>
+
+<script>
+(() => {
+ const hub=document.getElementById('parkHub'),scene=document.getElementById('parkScene');
+ const title=document.getElementById('sceneTitle'),emoji=document.getElementById('sceneEmoji'),desc=document.getElementById('sceneDesc'),body=document.getElementById('sceneBody');
+ const pages={
+  gift:{emoji:'🎁',title:'圣诞礼物工坊',desc:'挑选一份心意，包装一份惊喜。这里是圣诞礼物诞生的地方。',html:'<div class="scene-card">🎀 <b>今日礼物：</b>一份装满温暖的神秘礼盒。点击下面的按钮，拆开属于你的祝福。</div><div class="scene-actions"><button class="scene-action" data-action="gift-open">🎁 拆开神秘礼物</button><button class="scene-action" data-action="gift-tree">✨ 前往圣诞树</button></div>'},
+  wish:{emoji:'🌌',title:'星空许愿湖',desc:'把心愿写进冬夜，让每一份祝福都成为湖面上的一颗星。',html:'<div class="scene-card">💌 祝福墙与当前 Supabase 数据库连接，提交的内容可以被其他访客看到。</div><div class="scene-actions"><button class="scene-action" data-action="write-wish">✍️ 写下一句祝福</button><button class="scene-action" data-action="read-wishes">📜 查看祝福墙</button></div>'},
+  memory:{emoji:'🏛️',title:'圣诞记忆博物馆',desc:'收藏值得记住的瞬间。未来可以在这里陈列每一年的圣诞照片、故事与纪念品。',html:'<div class="scene-card">📷 <b>年度展厅</b><br>把记忆球、年度照片、暖心信和个人纪念收藏在这里。</div><div class="scene-actions"><button class="scene-action" data-action="memory-note">🎄 留下一颗记忆球</button><button class="scene-action" data-action="memory-album">📷 进入年度相册</button><button class="scene-action" data-action="memory-letters">💌 打开暖心信箱</button></div>'},
+  tree:{emoji:'🎄',title:'圣诞中心广场',desc:'回到最初那棵闪闪发光的圣诞树。点亮灯光、放飞烟花、拆开礼物，感受最熟悉的圣诞气氛。',html:'<div class="scene-actions"><button class="scene-action" data-action="enter-tree">🎄 进入圣诞树场景</button></div>'},
+  ice:{emoji:'⛸️',title:'梦幻冰雪世界',desc:'冰晶铺成的小路通向雪原深处。试试你的眼力，收集散落的星星吧！',html:'<div class="scene-card">❄️ <b>冰雪收集挑战</b><br>点击星星收集能量，看看你能点亮多少颗。</div><div class="mini-stars" id="miniStars"><button class="mini-star">⭐</button><button class="mini-star">✨</button><button class="mini-star">❄️</button><button class="mini-star">🌟</button><button class="mini-star">💫</button></div><div id="starScore" style="color:#ffe7a6">已收集：0 / 5</div>'},
+  santa:{emoji:'🎅',title:'圣诞老人小屋',desc:'壁炉正在燃烧，热可可已经准备好了。听听圣诞老人的故事，再领取一份每日惊喜。',html:'<div class="scene-card">“真正的圣诞魔法，不在礼物有多贵重，而在于有人愿意把温暖分享给别人。”<br><br>—— 圣诞老人</div><div class="scene-actions"><button class="scene-action" data-action="santa-gift">🎁 领取今日惊喜</button><button class="scene-action" data-action="santa-story">📖 再听一个故事</button></div>'},
+  capsule:{emoji:'⏳',title:'时光胶囊馆',desc:'把今天的话寄给未来的自己。到达设定的日期，再回来打开这份跨越时间的礼物。',html:'<div class="scene-card">🔐 这里保留时光胶囊入口。创建、开启和删除胶囊需要使用项目中已配置的 Supabase 数据库函数；本次地图改造不会伪造云端保存结果。</div><div class="scene-actions"><button class="scene-action" data-action="capsule-info">💌 了解时光胶囊</button></div>'},
+  fun:{emoji:'🎡',title:'欢乐游乐场',desc:'旋转木马转起来啦！来玩一个轻松的圣诞幸运抽签，看看今天会收到什么祝福。',html:'<div class="scene-card" id="funResult">🎠 你的圣诞幸运签还没有揭晓。</div><div class="scene-actions"><button class="scene-action" data-action="fun-draw">🎟️ 抽取幸运签</button><button class="scene-action" data-action="fun-firework">🎆 放一场烟花</button></div>'}
+ };
+ function openScene(key){const d=pages[key];if(!d)return;title.textContent=d.title;emoji.textContent=d.emoji;desc.textContent=d.desc;body.innerHTML=d.html;hub.hidden=true;scene.hidden=false;scene.scrollTop=0;
+  if(key==='ice'){let score=0;body.querySelectorAll('.mini-star').forEach(b=>b.addEventListener('click',()=>{if(b.disabled)return;b.disabled=true;b.style.opacity='.25';score++;document.getElementById('starScore').textContent='已收集：'+score+' / 5';if(score===5)document.getElementById('starScore').textContent='🌟 全部收集完成！你点亮了冰雪世界！'}))}
+ }
+ function back(){scene.hidden=true;hub.hidden=false;}
+ document.querySelectorAll('.park-building').forEach(b=>b.addEventListener('click',()=>openScene(b.dataset.scene)));
+ document.getElementById('sceneBack').addEventListener('click',back);
+ document.getElementById('parkMusic').addEventListener('click',()=>{const btn=document.getElementById('musicBtn');if(btn){btn.click();document.getElementById('parkMusic').textContent=btn.classList.contains('active')?'♫ 音乐氛围':'♫ 音乐已切换'}else alert('请进入圣诞树场景开启音乐。')});
+ body.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action;
+  if(a==='enter-tree'){back();return}
+  if(a==='gift-tree'){back();return}
+  if(a==='gift-open'){back();hub.hidden=true;document.getElementById('returnPark').style.display='block';document.getElementById('giftBtn')?.click();return}
+  if(a==='write-wish'){back();setTimeout(()=>document.getElementById('wishBtn')?.click(),80);return}
+  if(a==='read-wishes'){back();setTimeout(()=>document.getElementById('wallBtn')?.click(),80);return}
+  if(a==='memory-note'){back();hub.hidden=true;document.getElementById('returnPark').style.display='block';document.getElementById('museumBtn')?.click();document.querySelector('#museumTabs [data-tab=memory]')?.click();return}
+  if(a==='memory-album'){back();hub.hidden=true;document.getElementById('returnPark').style.display='block';document.getElementById('museumBtn')?.click();document.querySelector('#museumTabs [data-tab=album]')?.click();return}
+  if(a==='memory-letters'){back();hub.hidden=true;document.getElementById('returnPark').style.display='block';document.getElementById('museumBtn')?.click();document.querySelector('#museumTabs [data-tab=letters]')?.click();return}
+  if(a==='memory-star'){back();hub.hidden=true;document.getElementById('returnPark').style.display='block';document.getElementById('museumBtn')?.click();document.querySelector('#museumTabs [data-tab=certificate]')?.click();return}
+  if(a==='santa-gift'){b.textContent='🎁 今日惊喜：愿你所求皆如愿，所行皆坦途！';return}
+  if(a==='santa-story'){body.querySelector('.scene-card').textContent='很久很久以前，北极的雪花会记住每一个善良的愿望。每到圣诞夜，它们就乘着风，把温暖送到世界各地。';return}
+  if(a==='capsule-info'){back();hub.hidden=true;document.getElementById('returnPark').style.display='block';document.getElementById('museumBtn')?.click();document.querySelector('#museumTabs [data-tab=capsule]')?.click();return}
+  if(a==='fun-draw'){const arr=['✨ 好运正在靠近','🎁 你会收到一份意想不到的惊喜','💛 愿你被爱与温柔包围','🌟 新的一年，梦想开始发光'];document.getElementById('funResult').textContent=arr[Math.floor(Math.random()*arr.length)];return}
+  if(a==='fun-firework'){back();setTimeout(()=>document.getElementById('fireBtn')?.click(),80)}
+ });
+ // 页面默认从游乐园地图开始；点击中心广场可进入原有圣诞树，不破坏既有交互。
+})();
+</script>
+
 </body>
 </html>
