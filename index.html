@@ -105,7 +105,7 @@ body.mode-warm .garland{stroke:#ffcc65}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
 
 /* 圣诞祝福墙 */
-#wallModal{z-index:45}
+#wallModal{z-index:110}
 #wallModal .panel{width:min(92vw,460px);max-height:min(78dvh,680px);display:flex;flex-direction:column;text-align:left;padding:22px 18px 16px}
 .wall-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
 .wall-heading h2{margin:0}
@@ -185,7 +185,7 @@ body.mode-warm .garland{stroke:#ffcc65}
 </head>
 <body class="mode-warm">
 <div id="app">
-  <button id="returnPark" type="button" aria-label="返回圣诞游乐园" style="display:none;position:absolute;z-index:70;top:max(14px,env(safe-area-inset-top));left:14px;border:1px solid #f5d58a88;border-radius:99px;padding:10px 14px;background:#102b2bdd;color:#ffe9b8;backdrop-filter:blur(12px);font-size:11px;letter-spacing:1px;cursor:pointer">← 游乐园地图</button>
+  <button id="returnPark" type="button" aria-label="返回圣诞游乐园" style="display:none;position:absolute;z-index:120;top:max(14px,env(safe-area-inset-top));left:14px;border:1px solid #f5d58a88;border-radius:99px;padding:10px 14px;background:#102b2bdd;color:#ffe9b8;backdrop-filter:blur(12px);font-size:11px;letter-spacing:1px;cursor:pointer">← 游乐园地图</button>
 
   <section id="parkHub" aria-label="圣诞游乐园地图">
     <div class="park-top"><div class="park-brand">🎄 CHRISTMAS WONDERLAND<small>THE LITTLE WORLD OF CHRISTMAS MAGIC</small></div><button class="park-pill" id="parkMusic">♫ 音乐氛围</button></div>
@@ -483,7 +483,14 @@ body.mode-warm .garland{stroke:#ffcc65}
       }
     } catch (error) {
       console.error('加载祝福失败：', error);
-      if (showError) setWallStatus('暂时无法加载祝福，请检查网络、Supabase 配置和数据表权限。');
+      if (showError) {
+        const detail = [error?.message, error?.details, error?.hint, error?.code ? `错误代码：${error.code}` : '']
+          .filter(Boolean).join('；');
+        setWallStatus(detail
+          ? `祝福墙读取失败：${detail}`
+          : '祝福墙暂时无法连接。请检查网络、Supabase 项目状态，以及 christmas_wishes 表和 RLS 查询权限。');
+        wallCount.textContent = '加载失败';
+      }
     }
   }
 
@@ -506,7 +513,8 @@ body.mode-warm .garland{stroke:#ffcc65}
       return true;
     } catch (error) {
       console.error('提交祝福失败：', error);
-      toast('祝福发送失败，请稍后重试');
+      const detail = [error?.message, error?.code ? `错误代码：${error.code}` : ''].filter(Boolean).join('；');
+      toast(detail ? `发送失败：${detail}` : '祝福发送失败，请检查网络和数据表权限');
       return false;
     }
   }
@@ -518,6 +526,8 @@ body.mode-warm .garland{stroke:#ffcc65}
   function closeWall() { wallModal.classList.remove('show'); }
 
   $('#wallBtn').addEventListener('click', openWall);
+  // 许愿输入框支持按 Enter 直接提交，Shift+Enter 不触发提交（兼容后续多行输入）。
+  input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#confirmModal').click(); } });
   $('#closeWallBtn').addEventListener('click', closeWall);
   $('#refreshWallBtn').addEventListener('click', () => loadWishes());
   wallModal.addEventListener('click', e => { if (e.target === wallModal) closeWall(); });
@@ -734,25 +744,27 @@ body.mode-warm .garland{stroke:#ffcc65}
  function openScene(key){const d=pages[key];if(!d)return;title.textContent=d.title;emoji.textContent=d.emoji;desc.textContent=d.desc;body.innerHTML=d.html;hub.hidden=true;scene.hidden=false;scene.scrollTop=0;
   if(key==='ice'){let score=0;body.querySelectorAll('.mini-star').forEach(b=>b.addEventListener('click',()=>{if(b.disabled)return;b.disabled=true;b.style.opacity='.25';score++;document.getElementById('starScore').textContent='已收集：'+score+' / 5';if(score===5)document.getElementById('starScore').textContent='🌟 全部收集完成！你点亮了冰雪世界！'}))}
  }
- function back(){scene.hidden=true;hub.hidden=false;}
+ function back(){scene.hidden=true;hub.hidden=false;document.getElementById('returnPark').style.display='none';}
+ function showTree(){scene.hidden=true;hub.hidden=true;document.getElementById('returnPark').style.display='block';}
+ function openFeatureFromPark(openFn){scene.hidden=true;hub.hidden=true;document.getElementById('returnPark').style.display='block';openFn?.();}
+ document.getElementById('returnPark').addEventListener('click',()=>{document.querySelectorAll('.modal.show').forEach(m=>m.classList.remove('show'));scene.hidden=true;hub.hidden=false;document.getElementById('returnPark').style.display='none';});
  document.querySelectorAll('.park-building').forEach(b=>b.addEventListener('click',()=>openScene(b.dataset.scene)));
  document.getElementById('sceneBack').addEventListener('click',back);
- document.getElementById('parkMusic').addEventListener('click',()=>{const btn=document.getElementById('musicBtn');if(btn){btn.click();document.getElementById('parkMusic').textContent=btn.classList.contains('active')?'♫ 音乐氛围':'♫ 音乐已切换'}else alert('请进入圣诞树场景开启音乐。')});
+ document.getElementById('parkMusic').addEventListener('click',()=>{const btn=document.getElementById('musicBtn');if(btn){btn.click();document.getElementById('parkMusic').textContent=btn.classList.contains('active')?'♫ 音乐已开启':'♫ 音乐氛围';}else alert('请进入圣诞树场景开启音乐。')});
  body.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action;
-  if(a==='enter-tree'){back();return}
-  if(a==='gift-tree'){back();return}
-  if(a==='gift-open'){back();hub.hidden=true;document.getElementById('returnPark').style.display='block';document.getElementById('giftBtn')?.click();return}
-  if(a==='write-wish'){back();setTimeout(()=>document.getElementById('wishBtn')?.click(),80);return}
-  if(a==='read-wishes'){back();setTimeout(()=>document.getElementById('wallBtn')?.click(),80);return}
-  if(a==='memory-note'){back();hub.hidden=true;document.getElementById('returnPark').style.display='block';document.getElementById('museumBtn')?.click();document.querySelector('#museumTabs [data-tab=memory]')?.click();return}
-  if(a==='memory-album'){back();hub.hidden=true;document.getElementById('returnPark').style.display='block';document.getElementById('museumBtn')?.click();document.querySelector('#museumTabs [data-tab=album]')?.click();return}
-  if(a==='memory-letters'){back();hub.hidden=true;document.getElementById('returnPark').style.display='block';document.getElementById('museumBtn')?.click();document.querySelector('#museumTabs [data-tab=letters]')?.click();return}
-  if(a==='memory-star'){back();hub.hidden=true;document.getElementById('returnPark').style.display='block';document.getElementById('museumBtn')?.click();document.querySelector('#museumTabs [data-tab=certificate]')?.click();return}
+  if(a==='enter-tree'||a==='gift-tree'){showTree();return}
+  if(a==='gift-open'){openFeatureFromPark(()=>document.getElementById('giftBtn')?.click());return}
+  if(a==='write-wish'){openFeatureFromPark(()=>document.getElementById('wishBtn')?.click());return}
+  if(a==='read-wishes'){openFeatureFromPark(()=>document.getElementById('wallBtn')?.click());return}
+  if(a==='memory-note'){openFeatureFromPark(()=>{document.getElementById('museumBtn')?.click();document.querySelector('#museumTabs [data-tab=memory]')?.click();});return}
+  if(a==='memory-album'){openFeatureFromPark(()=>{document.getElementById('museumBtn')?.click();document.querySelector('#museumTabs [data-tab=album]')?.click();});return}
+  if(a==='memory-letters'){openFeatureFromPark(()=>{document.getElementById('museumBtn')?.click();document.querySelector('#museumTabs [data-tab=letters]')?.click();});return}
+  if(a==='memory-star'){openFeatureFromPark(()=>{document.getElementById('museumBtn')?.click();document.querySelector('#museumTabs [data-tab=certificate]')?.click();});return}
   if(a==='santa-gift'){b.textContent='🎁 今日惊喜：愿你所求皆如愿，所行皆坦途！';return}
   if(a==='santa-story'){body.querySelector('.scene-card').textContent='很久很久以前，北极的雪花会记住每一个善良的愿望。每到圣诞夜，它们就乘着风，把温暖送到世界各地。';return}
-  if(a==='capsule-info'){back();hub.hidden=true;document.getElementById('returnPark').style.display='block';document.getElementById('museumBtn')?.click();document.querySelector('#museumTabs [data-tab=capsule]')?.click();return}
+  if(a==='capsule-info'){openFeatureFromPark(()=>{document.getElementById('museumBtn')?.click();document.querySelector('#museumTabs [data-tab=capsule]')?.click();});return}
   if(a==='fun-draw'){const arr=['✨ 好运正在靠近','🎁 你会收到一份意想不到的惊喜','💛 愿你被爱与温柔包围','🌟 新的一年，梦想开始发光'];document.getElementById('funResult').textContent=arr[Math.floor(Math.random()*arr.length)];return}
-  if(a==='fun-firework'){back();setTimeout(()=>document.getElementById('fireBtn')?.click(),80)}
+  if(a==='fun-firework'){showTree();setTimeout(()=>document.getElementById('fireBtn')?.click(),80);return}
  });
  // 页面默认从游乐园地图开始；点击中心广场可进入原有圣诞树，不破坏既有交互。
 })();
