@@ -249,7 +249,7 @@ body.mode-warm .garland{stroke:#ffcc65}
   <section id="particleTreeView" aria-label="全屏 3D 粒子圣诞树" aria-hidden="true">
     <canvas id="particleTreeCanvas"></canvas><div class="p3d-vignette"></div>
     <button class="p3d-back" id="particleTreeBack">← 返回游乐园</button>
-    <div class="p3d-head"><div class="p3d-kicker">A CHRISTMAS MIRACLE</div><h2>星光粒子圣诞树</h2><p>MAKE A WISH · FEEL THE MAGIC</p></div>
+    <div class="p3d-head"><div class="p3d-kicker">A CHRISTMAS MIRACLE</div><p>MAKE A WISH · FEEL THE MAGIC</p></div>
     <div class="p3d-greeting">MERRY CHRISTMAS<span>✦ MAY YOUR WISHES COME TRUE ✦</span></div>
     <div class="p3d-hint">点击屏幕：礼物登场、背景烟花绽放，粒子拼出圣诞祝福后归位 · 拖动旋转</div>
     <div class="p3d-tools"><button id="p3dRotate">⟳ 自动旋转：开</button><button id="p3dPause">Ⅱ 暂停光点</button><button id="p3dWish">✦ 点亮星愿</button><button id="p3dMusic">♫ 播放《圣诞结》</button></div><audio id="christmasSong" src="christmas-song.mp3" preload="none" loop playsinline hidden></audio>
@@ -901,6 +901,20 @@ body.mode-warm .garland{stroke:#ffcc65}
    }
    // 树干粒子
    for(let i=0;i<150;i++)points.push({x:rand(-19,19),z:rand(-19,19),y:rand(255,310),c:'#bd8749',size:rand(1,2.2),phase:rand(0,6),tw:1,kind:'trunk'});
+   // 树顶五角星：由独立金色/暖白色粒子填充，形成真正的粒子星形。
+   // 使用五角星中心到边缘三角扇采样，保证星形内部也有细密粒子。
+   const starVerts=[];
+   for(let k=0;k<10;k++){
+     const a=-Math.PI/2+k*Math.PI/5,rr=k%2?15:36;
+     starVerts.push({x:Math.cos(a)*rr,y:-330+Math.sin(a)*rr});
+   }
+   for(let i=0;i<300;i++){
+     const k=Math.floor(Math.random()*10),a=starVerts[k],b=starVerts[(k+1)%10];
+     let u=Math.random(),v=Math.random();
+     if(u+v>1){u=1-u;v=1-v;}
+     const x=a.x*u+b.x*v,y=-330+(a.y+330)*u+(b.y+330)*v;
+     points.push({x,z:rand(-8,8),y,c:['#fff8d9','#ffe28a','#f5c44f','#fff0b5'][i%4],size:rand(1.15,2.65),phase:rand(0,Math.PI*2),tw:rand(1.4,3.2),kind:'star'});
+   }
    // 为每个粒子预先生成稳定的爆散方向，确保散开与归位过程连续。
    for(const p of points){const a=rand(0,Math.PI*2),u=rand(-1,1),h=Math.sqrt(1-u*u);p.bx=Math.cos(a)*h;p.by=u;p.bz=Math.sin(a)*h;p.bdist=rand(190,470);p.spin=rand(-1,1);}
    snow=Array.from({length:115},()=>({x:rand(-.55,.55),y:Math.random(),z:rand(-.4,.4),v:rand(.0005,.0018),r:rand(.5,1.8),a:rand(.2,.8)}));
@@ -942,7 +956,7 @@ body.mode-warm .garland{stroke:#ffcc65}
    const perspective=focal/den;
    return {x:W/2+x0*perspective*scale,y:H*.51+(y-5)*perspective*scale,z,depth:perspective,size:p.size*perspective*scale};
  }
- function drawStar(x,y,r){ctx.save();ctx.translate(x,y);ctx.rotate(elapsed*.00025);ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.43:r;ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}ctx.closePath();ctx.fillStyle='#fff2ad';ctx.shadowColor='#ffe28a';ctx.shadowBlur=28;ctx.fill();ctx.restore()}
+
  function triggerSequence(){if(!view.classList.contains('active')||sequenceActive)return;if(!textTargets.length)buildTextTargets();sequenceActive=true;sequenceStart=performance.now();for(const p of points){p.prevX=null;p.prevY=null;}startBackdropFireworks();if(greeting)greeting.classList.remove('show');}
  function easeOut(t){return 1-Math.pow(1-t,3)}
  function easeInOut(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
@@ -1015,11 +1029,11 @@ body.mode-warm .garland{stroke:#ffcc65}
    }).sort((a,b)=>a.q.z-b.q.z);
    // 粒子保持独立圆点，不连接前后帧，避免爆散时出现杂乱线网。
    for(const p of points){p.prevX=null;p.prevY=null;}
-   for(const {p,q,color} of sorted){const tw=paused?1:.58+.42*Math.sin(now*.001*p.tw+p.phase),alpha=p.kind==='bauble'?.98:.45+.5*tw;ctx.globalAlpha=alpha;ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=p.kind==='garland'?13:p.kind==='bauble'?16:6;ctx.beginPath();ctx.arc(q.x,q.y,Math.max(.5,q.size*(p.kind==='bauble'?1:.8+.25*tw)),0,Math.PI*2);ctx.fill();}
+   for(const {p,q,color} of sorted){const tw=paused?1:.58+.42*Math.sin(now*.001*p.tw+p.phase),alpha=p.kind==='star'?.72+.28*tw:p.kind==='bauble'?.98:.45+.5*tw;ctx.globalAlpha=alpha;ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=p.kind==='star'?18:p.kind==='garland'?13:p.kind==='bauble'?16:6;ctx.beginPath();ctx.arc(q.x,q.y,Math.max(.5,q.size*(p.kind==='bauble'?1:.8+.25*tw)),0,Math.PI*2);ctx.fill();}
    ctx.globalAlpha=1;ctx.shadowBlur=0;
    drawChineseGreeting(phase);
    drawGifts(phase,now);
-   if(phase.stage==='tree'||phase.stage==='explode'){const top=project({x:0,z:0,y:-308,size:1});ctx.globalAlpha=phase.stage==='explode'?1-phase.mix:1;drawStar(top.x,top.y-7,Math.max(9,15*scale));ctx.globalAlpha=1;}
+
    // 飘雪
    for(const f of snow){if(!paused)f.y+=f.v*dt*1.4;if(f.y>1.05){f.y=-.05;f.x=rand(-.55,.55)}const x=W*(.5+f.x),y=H*f.y;ctx.globalAlpha=f.a;ctx.fillStyle='#e8f7ff';ctx.shadowColor='#c7efff';ctx.shadowBlur=7;ctx.beginPath();ctx.arc(x,y,f.r,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;ctx.shadowBlur=0;
    if(wishFlash>0){ctx.globalAlpha=wishFlash/60;ctx.strokeStyle='#ffe7a0';ctx.lineWidth=2;ctx.beginPath();ctx.arc(W/2,H*.5,Math.max(20,(60-wishFlash)*5),0,Math.PI*2);ctx.stroke();wishFlash-=1;ctx.globalAlpha=1;}
