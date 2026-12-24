@@ -197,18 +197,49 @@ body.mode-warm .garland{stroke:#ffcc65}
 .p3d-back{position:absolute;top:max(15px,env(safe-area-inset-top));left:14px;padding:10px 14px;border:1px solid #f4d99b77;border-radius:30px;background:#071a28aa;color:#ffe9b5;backdrop-filter:blur(12px);font-size:12px;cursor:pointer}
 .p3d-tools{position:absolute;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:9px;justify-content:center;width:min(96vw,600px)}
 .p3d-tools button{padding:11px 15px;border:1px solid #f4d99b66;border-radius:30px;background:linear-gradient(145deg,#ffffff22,#ffffff09);color:#ffedc4;backdrop-filter:blur(14px);font-size:12px;letter-spacing:1px;box-shadow:0 6px 22px #0005;cursor:pointer}
-.p3d-music-panel{position:absolute;right:16px;bottom:calc(max(82px,env(safe-area-inset-bottom)) + 18px);z-index:4;width:min(300px,calc(100vw - 32px));padding:10px;border:1px solid #f4d99b66;border-radius:16px;background:#061722eF;box-shadow:0 12px 38px #0009;backdrop-filter:blur(14px)}
-.p3d-music-panel[hidden]{display:none}
-.p3d-music-title{display:flex;align-items:center;justify-content:space-between;color:#ffe9b5;font:11px Arial,sans-serif;letter-spacing:.7px;margin:0 2px 8px}
-.p3d-music-title button{border:0;background:transparent;color:#ffe9b5;font-size:22px;cursor:pointer}
-.p3d-music-panel iframe{display:block;width:100%;aspect-ratio:16/9;height:auto;border:0;border-radius:9px}
-@media(max-width:520px){.p3d-tools{width:96vw;flex-wrap:wrap;bottom:max(14px,env(safe-area-inset-bottom))}.p3d-tools button{padding:9px 10px;font-size:10px}.p3d-music-panel{right:12px;bottom:calc(max(105px,env(safe-area-inset-bottom)) + 18px)}}
+@media(max-width:520px){.p3d-tools{width:96vw;flex-wrap:wrap;bottom:max(14px,env(safe-area-inset-bottom))}.p3d-tools button{padding:9px 10px;font-size:10px}}
 .p3d-greeting{display:none!important}
 .p3d-greeting.show{display:none!important}
 .p3d-greeting span{display:none!important}
 @keyframes p3dGlow{from{opacity:.78;text-shadow:0 0 7px #ffe6a0,0 0 18px #d9a83c}to{opacity:1;text-shadow:0 0 12px #fff1bf,0 0 30px #e8bf5d,0 0 55px #e8bf5d}}
 .p3d-hint{position:absolute;bottom:calc(max(75px,env(safe-area-inset-bottom)) + 22px);left:0;right:0;text-align:center;color:#b9c9c8;font:10px Arial,sans-serif;letter-spacing:1.5px;pointer-events:none;opacity:.8}
 @media(max-width:520px){.p3d-head{top:78px}.p3d-tools{gap:6px}.p3d-tools button{padding:10px 12px;font-size:11px}.p3d-hint{font-size:9px}.p3d-greeting{bottom:auto;font-size:clamp(19px,6vw,28px)}.p3d-greeting span{font-size:8px;letter-spacing:2px}}
+
+
+/* ===== 图片/图形比例修复：主页面圣诞树、博物馆与中心广场 ===== */
+/* 主页面 SVG 使用原始 420:650 比例，避免桌面宽屏下被横向拉扁/拉宽 */
+.scene{
+  width:min(100vw,420px,calc(70dvh * 420 / 650));
+  height:auto;
+  aspect-ratio:420 / 650;
+}
+.tree-svg{
+  display:block;
+  width:100%;
+  height:100%;
+  aspect-ratio:420 / 650;
+  object-fit:contain;
+}
+/* 场景页图标保持固定比例，不受文字行高和布局挤压 */
+.scene-hero{
+  display:flex;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:center;
+  width:1.35em;
+  height:1.35em;
+  line-height:1;
+  aspect-ratio:1 / 1;
+}
+/* 居中建筑在悬停/点击时保留原有水平定位 */
+.b-tree:hover,.b-tree:focus-visible{transform:translateX(-50%) translateY(-5px) scale(1.04)}
+.b-memory:hover,.b-memory:focus-visible{transform:translateX(-50%) translateY(-5px) scale(1.04)}
+@media(max-height:720px){
+  .scene{width:min(100vw,420px,calc(65dvh * 420 / 650));top:44%;}
+}
+@media(min-width:700px){
+  .scene{width:min(100vw,420px,calc(68dvh * 420 / 650));}
+}
 
 </style>
 </head>
@@ -221,7 +252,7 @@ body.mode-warm .garland{stroke:#ffcc65}
     <div class="p3d-head"><div class="p3d-kicker">A CHRISTMAS MIRACLE</div><h2>星光粒子圣诞树</h2><p>MAKE A WISH · FEEL THE MAGIC</p></div>
     <div class="p3d-greeting">MERRY CHRISTMAS<span>✦ MAY YOUR WISHES COME TRUE ✦</span></div>
     <div class="p3d-hint">点击屏幕：礼物登场、背景烟花绽放，粒子拼出圣诞祝福后归位 · 拖动旋转</div>
-    <div class="p3d-tools"><button id="p3dRotate">⟳ 自动旋转：开</button><button id="p3dPause">Ⅱ 暂停光点</button><button id="p3dWish">✦ 点亮星愿</button><button id="p3dMusic">♫ Every Summertime</button></div><div class="p3d-music-panel" id="p3dMusicPanel" hidden><div class="p3d-music-title">♫ NIKI · Every Summertime <button id="p3dMusicClose" aria-label="关闭音乐播放器">×</button></div><iframe id="p3dMusicFrame" title="NIKI - Every Summertime 官方音乐视频" width="280" height="158" src="" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    <div class="p3d-tools"><button id="p3dRotate">⟳ 自动旋转：开</button><button id="p3dPause">Ⅱ 暂停光点</button><button id="p3dWish">✦ 点亮星愿</button><button id="p3dMusic">♫ 播放《圣诞结》</button></div><audio id="christmasSong" src="christmas-song.mp3" preload="none" loop playsinline hidden></audio>
   </section>
 
   <section id="parkHub" aria-label="圣诞游乐园地图">
@@ -249,7 +280,7 @@ body.mode-warm .garland{stroke:#ffcc65}
   <div class="aurora"></div><div class="stars-bg" id="sky"></div>
   <header class="header"><div class="kicker">✦ A LITTLE CHRISTMAS MAGIC ✦</div><h1>MERRY CHRISTMAS XY</h1><div class="subtitle">愿每一份期待，都有温暖回应</div></header>
   <main class="scene" id="scene" aria-label="闪烁的圣诞树">
-    <svg class="tree-svg" viewBox="0 0 420 650" role="img" aria-label="一棵挂满彩灯和装饰球的圣诞树">
+    <svg class="tree-svg" viewBox="0 0 420 650" preserveAspectRatio="xMidYMid meet" role="img" aria-label="一棵挂满彩灯和装饰球的圣诞树">
       <defs>
         <linearGradient id="leafA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#42a96c"/><stop offset=".42" stop-color="#117447"/><stop offset="1" stop-color="#03432d"/></linearGradient>
         <linearGradient id="leafB" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#258d55"/><stop offset="1" stop-color="#023824"/></linearGradient>
@@ -754,9 +785,23 @@ body.mode-warm .garland{stroke:#ffcc65}
   // 星星强化
   $('#starBtn').addEventListener('click',()=>{const star=$('#treeStar');star.classList.add('super');sparkle(innerWidth/2,innerHeight*.19,'#ffe28a');toast('⭐ 圣诞星已点亮，愿望正在启程！');setTimeout(()=>star.classList.remove('super'),4200)});
   $('#treeStar').addEventListener('click',()=>$('#starBtn').click());
-  // 原创简短铃音旋律：Web Audio 合成，无外部音频依赖
-  function startMusic(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC){toast('当前浏览器暂不支持背景音乐');return}audioCtx=audioCtx||new AC();audioCtx.resume();const notes=[659.25,783.99,880,783.99,659.25,587.33,523.25,587.33,659.25,783.99,659.25,587.33];let idx=0;musicTimer=setInterval(()=>{if(!musicOn)return;const now=audioCtx.currentTime,freq=notes[idx++%notes.length];const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='sine';osc.frequency.value=freq;gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.055,now+.035);gain.gain.exponentialRampToValueAtTime(.0001,now+.48);osc.connect(gain);gain.connect(audioCtx.destination);osc.start(now);osc.stop(now+.5);},500)}
-  $('#musicBtn').addEventListener('click',()=>{musicOn=!musicOn;const btn=$('#musicBtn');if(musicOn){startMusic();btn.classList.add('active');btn.querySelector('span:last-child').textContent='关闭音乐';toast('♫ 圣诞旋律已开启')}else{clearInterval(musicTimer);btn.classList.remove('active');btn.querySelector('span:last-child').textContent='播放音乐';toast('音乐已关闭')}});
+  // 圣诞结：经典圣诞树与 3D 粒子树共用同一首本地 MP3。
+  const christmasSong=$('#christmasSong');
+  function syncMusicButtons(playing){
+    const btn=$('#musicBtn'); if(btn){btn.classList.toggle('active',playing);btn.querySelector('span:last-child').textContent=playing?'关闭音乐':'播放音乐';}
+    const p3dBtn=$('#p3dMusic'); if(p3dBtn)p3dBtn.textContent=playing?'♫ 正在播放《圣诞结》':'♫ 播放《圣诞结》';
+    const parkBtn=$('#parkMusic'); if(parkBtn)parkBtn.textContent=playing?'♫ 音乐已开启':'♫ 音乐氛围';
+  }
+  async function toggleChristmasSong(){
+    if(!christmasSong)return;
+    if(christmasSong.paused){try{await christmasSong.play();syncMusicButtons(true);toast('♫ 正在播放陈奕迅《圣诞结》');}catch(e){toast('音乐播放失败，请检查 MP3 文件是否与网页放在同一目录。');console.error(e);}}
+    else{christmasSong.pause();syncMusicButtons(false);toast('音乐已暂停');}
+  }
+  christmasSong?.addEventListener('play',()=>syncMusicButtons(true));
+  christmasSong?.addEventListener('pause',()=>syncMusicButtons(false));
+  christmasSong?.addEventListener('ended',()=>syncMusicButtons(false));
+  window.toggleChristmasSong=toggleChristmasSong;
+  $('#musicBtn').addEventListener('click',toggleChristmasSong);
   // 点按场景也有微光，但不拦截按钮操作
   $('#scene').addEventListener('pointerdown',e=>{if(e.target.closest('button')||decorateMode)return;const r=app.getBoundingClientRect();sparkle(e.clientX-r.left,e.clientY-r.top,'#ffe7a6')});
   // 动态视口高度适配移动浏览器地址栏
@@ -787,7 +832,7 @@ body.mode-warm .garland{stroke:#ffcc65}
  document.getElementById('returnPark').addEventListener('click',()=>{document.querySelectorAll('.modal.show').forEach(m=>m.classList.remove('show'));scene.hidden=true;hub.hidden=false;document.getElementById('returnPark').style.display='none';});
  document.querySelectorAll('.park-building').forEach(b=>b.addEventListener('click',()=>openScene(b.dataset.scene)));
  document.getElementById('sceneBack').addEventListener('click',back);
- document.getElementById('parkMusic').addEventListener('click',()=>{const btn=document.getElementById('musicBtn');if(btn){btn.click();document.getElementById('parkMusic').textContent=btn.classList.contains('active')?'♫ 音乐已开启':'♫ 音乐氛围';}else alert('请进入圣诞树场景开启音乐。')});
+ document.getElementById('parkMusic').addEventListener('click',()=>window.toggleChristmasSong?.());
  body.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action;
   if(a==='enter-3d-tree'){openParticleTree();return}
   if(a==='enter-tree'||a==='gift-tree'){showTree();return}
@@ -980,17 +1025,14 @@ body.mode-warm .garland{stroke:#ffcc65}
    if(wishFlash>0){ctx.globalAlpha=wishFlash/60;ctx.strokeStyle='#ffe7a0';ctx.lineWidth=2;ctx.beginPath();ctx.arc(W/2,H*.5,Math.max(20,(60-wishFlash)*5),0,Math.PI*2);ctx.stroke();wishFlash-=1;ctx.globalAlpha=1;}
  }
  function openParticleTree(){view.classList.add('active');view.setAttribute('aria-hidden','false');document.getElementById('returnPark').style.display='none';sequenceActive=false;if(greeting)greeting.classList.remove('show');resize();if(!points.length)makeTree();if(document.fonts?.load){Promise.all([document.fonts.load('400 100px "Great Vibes"'),document.fonts.load('400 36px "Zhi Mang Xing"')]).then(()=>{if(view.classList.contains('active'))buildTextTargets();}).catch(()=>{});}if(!raf)raf=requestAnimationFrame(render);}
- function closeParticleTree(){view.classList.remove('active');view.setAttribute('aria-hidden','true');sequenceActive=false;if(greeting)greeting.classList.remove('show');if(musicPanel&&!musicPanel.hidden)closeEverySummertime();}
+ function closeParticleTree(){view.classList.remove('active');view.setAttribute('aria-hidden','true');sequenceActive=false;if(greeting)greeting.classList.remove('show');}
  $('particleTreeBack').addEventListener('click',()=>{closeParticleTree();const hub=document.getElementById('parkHub'),scene=document.getElementById('parkScene');if(hub)hub.hidden=false;if(scene)scene.hidden=true;});
  view.addEventListener('click',e=>{if(e.target.closest('button'))return;if(suppressNextClick){suppressNextClick=false;return;}triggerSequence();});
  $('p3dRotate').addEventListener('click',e=>{autoRotate=!autoRotate;e.currentTarget.textContent=autoRotate?'⟳ 自动旋转：开':'⟳ 自动旋转：关'});
  $('p3dPause').addEventListener('click',e=>{paused=!paused;e.currentTarget.textContent=paused?'▶ 恢复光点':'Ⅱ 暂停光点'});
  $('p3dWish').addEventListener('click',()=>{wishFlash=60;const btn=$('p3dWish');btn.textContent='✦ 星愿已点亮';setTimeout(()=>{if(btn.isConnected)btn.textContent='✦ 点亮星愿'},1600)});
- const musicPanel=$('p3dMusicPanel'),musicFrame=$('p3dMusicFrame'),musicButton=$('p3dMusic');let musicStarted=false;
- function openEverySummertime(){musicPanel.hidden=false;if(!musicStarted){musicFrame.src='https://www.youtube-nocookie.com/embed/a0OHkWX7B-E?autoplay=1&playsinline=1&rel=0';musicStarted=true;}musicButton.textContent='♫ 正在播放';}
- function closeEverySummertime(){musicFrame.src='';musicStarted=false;musicPanel.hidden=true;musicButton.textContent='♫ Every Summertime';}
- musicButton.addEventListener('click',()=>{if(musicPanel.hidden)openEverySummertime();else closeEverySummertime()});
- $('p3dMusicClose').addEventListener('click',closeEverySummertime);
+ const musicButton=$('p3dMusic');
+ musicButton.addEventListener('click',()=>window.toggleChristmasSong?.());
  canvas.addEventListener('pointerdown',e=>{dragging=true;lastX=startX=e.clientX;lastY=startY=e.clientY;canvas.setPointerCapture?.(e.pointerId)});
  canvas.addEventListener('pointermove',e=>{if(!dragging)return;angle+=(e.clientX-lastX)*.008;pitch=Math.max(-.72,Math.min(.72,pitch+(e.clientY-lastY)*.006));lastX=e.clientX;lastY=e.clientY;if(Math.hypot(lastX-startX,lastY-startY)>9)suppressNextClick=true});
  const stopDrag=()=>{if(dragging&&Math.hypot(lastX-startX,lastY-startY)<9)wishFlash=60;dragging=false};canvas.addEventListener('pointerup',stopDrag);canvas.addEventListener('pointercancel',stopDrag);
