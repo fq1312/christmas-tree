@@ -181,11 +181,39 @@ body.mode-warm .garland{stroke:#ffcc65}
 .mini-stars{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px 0}.mini-star{font-size:35px;border:0;background:transparent;filter:drop-shadow(0 0 8px #ffe38a88);cursor:pointer}
 @media(max-width:560px){.park-map{min-height:650px}.park-building{width:91px;min-height:79px}.park-building small{font-size:8px}.b-gift{left:2%;top:10%}.b-wish{right:2%;top:10%}.b-tree{top:29%}.b-memory{left:50%;top:5%}.b-ice{left:1%;top:69%}.b-santa{right:1%;top:69%}.b-capsule{left:23%;top:83%}.b-fun{right:23%;top:83%}.park-lake{left:2%;top:48%;width:28%}.park-tree-center{top:49%}}
 
+
+/* 全屏 3D 粒子圣诞树 */
+#particleTreeView{position:fixed;inset:0;z-index:150;display:none;overflow:hidden;background:radial-gradient(ellipse at 50% 43%,#173b42 0%,#071a27 48%,#020812 100%);color:#fff4d4;touch-action:pan-y}
+#particleTreeView.active{display:block}
+#particleTreeCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.p3d-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 38%,#02071199 100%)}
+.p3d-head{position:absolute;top:max(22px,env(safe-area-inset-top));left:0;right:0;text-align:center;pointer-events:none;text-shadow:0 0 18px #e8c56c88}
+.p3d-kicker{font:10px Arial,sans-serif;letter-spacing:6px;color:#e4cf9b}
+.p3d-head h2{margin:8px 0 5px;font-size:clamp(22px,5vw,34px);font-weight:400;letter-spacing:5px;color:#ffe9b5}
+.p3d-head p{margin:0;font:10px Arial,sans-serif;letter-spacing:2px;color:#b9d5d2}
+.p3d-back{position:absolute;top:max(15px,env(safe-area-inset-top));left:14px;padding:10px 14px;border:1px solid #f4d99b77;border-radius:30px;background:#071a28aa;color:#ffe9b5;backdrop-filter:blur(12px);font-size:12px;cursor:pointer}
+.p3d-tools{position:absolute;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:9px;justify-content:center;width:min(94vw,440px)}
+.p3d-tools button{padding:11px 15px;border:1px solid #f4d99b66;border-radius:30px;background:linear-gradient(145deg,#ffffff22,#ffffff09);color:#ffedc4;backdrop-filter:blur(14px);font-size:12px;letter-spacing:1px;box-shadow:0 6px 22px #0005;cursor:pointer}
+.p3d-greeting{position:absolute;left:0;right:0;top:50%;bottom:auto;text-align:center;pointer-events:none;font:clamp(21px,5.8vw,38px) Georgia,serif;font-weight:600;letter-spacing:clamp(3px,1vw,8px);color:#ffe7a0;text-shadow:0 0 8px #ffe6a0,0 0 22px #d9a83c,0 0 44px #d9a83c99;opacity:0;transform:translateY(calc(-50% + 22px)) scale(.94);transition:opacity 1.5s ease,transform 1.5s cubic-bezier(.2,.7,.2,1);animation:p3dGlow 2.8s ease-in-out infinite alternate;animation-play-state:paused}
+.p3d-greeting.show{opacity:1;transform:translateY(-50%) scale(1);animation-play-state:running}
+.p3d-greeting span{display:block;margin-top:9px;font:9px Arial,sans-serif;font-weight:400;letter-spacing:3px;color:#d7e9df;text-shadow:0 0 12px #9ddfc5}
+@keyframes p3dGlow{from{opacity:.78;text-shadow:0 0 7px #ffe6a0,0 0 18px #d9a83c}to{opacity:1;text-shadow:0 0 12px #fff1bf,0 0 30px #e8bf5d,0 0 55px #e8bf5d}}
+.p3d-hint{position:absolute;bottom:calc(max(75px,env(safe-area-inset-bottom)) + 22px);left:0;right:0;text-align:center;color:#b9c9c8;font:10px Arial,sans-serif;letter-spacing:1.5px;pointer-events:none;opacity:.8}
+@media(max-width:520px){.p3d-head{top:78px}.p3d-tools{gap:6px}.p3d-tools button{padding:10px 12px;font-size:11px}.p3d-hint{font-size:9px}.p3d-greeting{bottom:auto;font-size:clamp(19px,6vw,28px)}.p3d-greeting span{font-size:8px;letter-spacing:2px}}
+
 </style>
 </head>
 <body class="mode-warm">
 <div id="app">
   <button id="returnPark" type="button" aria-label="返回圣诞游乐园" style="display:none;position:absolute;z-index:120;top:max(14px,env(safe-area-inset-top));left:14px;border:1px solid #f5d58a88;border-radius:99px;padding:10px 14px;background:#102b2bdd;color:#ffe9b8;backdrop-filter:blur(12px);font-size:11px;letter-spacing:1px;cursor:pointer">← 游乐园地图</button>
+  <section id="particleTreeView" aria-label="全屏 3D 粒子圣诞树" aria-hidden="true">
+    <canvas id="particleTreeCanvas"></canvas><div class="p3d-vignette"></div>
+    <button class="p3d-back" id="particleTreeBack">← 返回游乐园</button>
+    <div class="p3d-head"><div class="p3d-kicker">A CHRISTMAS MIRACLE</div><h2>星光粒子圣诞树</h2><p>MAKE A WISH · FEEL THE MAGIC</p></div>
+    <div class="p3d-greeting">MERRY CHRISTMAS<span>✦ MAY YOUR WISHES COME TRUE ✦</span></div>
+    <div class="p3d-hint">点击任意空白处触发粒子魔法 · 拖动旋转圣诞树</div>
+    <div class="p3d-tools"><button id="p3dRotate">⟳ 自动旋转：开</button><button id="p3dPause">Ⅱ 暂停光点</button><button id="p3dWish">✦ 点亮星愿</button></div>
+  </section>
 
   <section id="parkHub" aria-label="圣诞游乐园地图">
     <div class="park-top"><div class="park-brand">🎄 CHRISTMAS WONDERLAND<small>THE LITTLE WORLD OF CHRISTMAS MAGIC</small></div><button class="park-pill" id="parkMusic">♫ 音乐氛围</button></div>
@@ -735,7 +763,7 @@ body.mode-warm .garland{stroke:#ffcc65}
   gift:{emoji:'🎁',title:'圣诞礼物工坊',desc:'挑选一份心意，包装一份惊喜。这里是圣诞礼物诞生的地方。',html:'<div class="scene-card">🎀 <b>今日礼物：</b>一份装满温暖的神秘礼盒。点击下面的按钮，拆开属于你的祝福。</div><div class="scene-actions"><button class="scene-action" data-action="gift-open">🎁 拆开神秘礼物</button><button class="scene-action" data-action="gift-tree">✨ 前往圣诞树</button></div>'},
   wish:{emoji:'🌌',title:'星空许愿湖',desc:'把心愿写进冬夜，让每一份祝福都成为湖面上的一颗星。',html:'<div class="scene-card">💌 祝福墙与当前 Supabase 数据库连接，提交的内容可以被其他访客看到。</div><div class="scene-actions"><button class="scene-action" data-action="write-wish">✍️ 写下一句祝福</button><button class="scene-action" data-action="read-wishes">📜 查看祝福墙</button></div>'},
   memory:{emoji:'🏛️',title:'圣诞记忆博物馆',desc:'收藏值得记住的瞬间。未来可以在这里陈列每一年的圣诞照片、故事与纪念品。',html:'<div class="scene-card">📷 <b>年度展厅</b><br>把记忆球、年度照片、暖心信和个人纪念收藏在这里。</div><div class="scene-actions"><button class="scene-action" data-action="memory-note">🎄 留下一颗记忆球</button><button class="scene-action" data-action="memory-album">📷 进入年度相册</button><button class="scene-action" data-action="memory-letters">💌 打开暖心信箱</button></div>'},
-  tree:{emoji:'🎄',title:'圣诞中心广场',desc:'回到最初那棵闪闪发光的圣诞树。点亮灯光、放飞烟花、拆开礼物，感受最熟悉的圣诞气氛。',html:'<div class="scene-actions"><button class="scene-action" data-action="enter-tree">🎄 进入圣诞树场景</button></div>'},
+  tree:{emoji:'🎄',title:'圣诞中心广场',desc:'回到最初那棵闪闪发光的圣诞树。点亮灯光、放飞烟花，或进入全屏 3D 粒子圣诞树。',html:'<div class="scene-actions"><button class="scene-action" data-action="enter-tree">🎄 进入经典圣诞树</button><button class="scene-action" data-action="enter-3d-tree">✨ 进入全屏 3D 粒子圣诞树</button></div>'},
   ice:{emoji:'⛸️',title:'梦幻冰雪世界',desc:'冰晶铺成的小路通向雪原深处。试试你的眼力，收集散落的星星吧！',html:'<div class="scene-card">❄️ <b>冰雪收集挑战</b><br>点击星星收集能量，看看你能点亮多少颗。</div><div class="mini-stars" id="miniStars"><button class="mini-star">⭐</button><button class="mini-star">✨</button><button class="mini-star">❄️</button><button class="mini-star">🌟</button><button class="mini-star">💫</button></div><div id="starScore" style="color:#ffe7a6">已收集：0 / 5</div>'},
   santa:{emoji:'🎅',title:'圣诞老人小屋',desc:'壁炉正在燃烧，热可可已经准备好了。听听圣诞老人的故事，再领取一份每日惊喜。',html:'<div class="scene-card">“真正的圣诞魔法，不在礼物有多贵重，而在于有人愿意把温暖分享给别人。”<br><br>—— 圣诞老人</div><div class="scene-actions"><button class="scene-action" data-action="santa-gift">🎁 领取今日惊喜</button><button class="scene-action" data-action="santa-story">📖 再听一个故事</button></div>'},
   capsule:{emoji:'⏳',title:'时光胶囊馆',desc:'把今天的话寄给未来的自己。到达设定的日期，再回来打开这份跨越时间的礼物。',html:'<div class="scene-card">🔐 这里保留时光胶囊入口。创建、开启和删除胶囊需要使用项目中已配置的 Supabase 数据库函数；本次地图改造不会伪造云端保存结果。</div><div class="scene-actions"><button class="scene-action" data-action="capsule-info">💌 了解时光胶囊</button></div>'},
@@ -752,6 +780,7 @@ body.mode-warm .garland{stroke:#ffcc65}
  document.getElementById('sceneBack').addEventListener('click',back);
  document.getElementById('parkMusic').addEventListener('click',()=>{const btn=document.getElementById('musicBtn');if(btn){btn.click();document.getElementById('parkMusic').textContent=btn.classList.contains('active')?'♫ 音乐已开启':'♫ 音乐氛围';}else alert('请进入圣诞树场景开启音乐。')});
  body.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action;
+  if(a==='enter-3d-tree'){openParticleTree();return}
   if(a==='enter-tree'||a==='gift-tree'){showTree();return}
   if(a==='gift-open'){openFeatureFromPark(()=>document.getElementById('giftBtn')?.click());return}
   if(a==='write-wish'){openFeatureFromPark(()=>document.getElementById('wishBtn')?.click());return}
@@ -767,6 +796,92 @@ body.mode-warm .garland{stroke:#ffcc65}
   if(a==='fun-firework'){showTree();setTimeout(()=>document.getElementById('fireBtn')?.click(),80);return}
  });
  // 页面默认从游乐园地图开始；点击中心广场可进入原有圣诞树，不破坏既有交互。
+})();
+</script>
+
+
+<script>
+// 独立的全屏 3D 粒子圣诞树：使用 Canvas 进行三维坐标投影，无需额外 CDN。
+(() => {
+ const view=document.getElementById('particleTreeView'),canvas=document.getElementById('particleTreeCanvas');
+ if(!view||!canvas)return;
+ const ctx=canvas.getContext('2d'); if(!ctx)return;
+ const $=id=>document.getElementById(id);
+ let W=0,H=0,dpr=1,raf=0,angle=0,pitch=0,autoRotate=true,paused=false,dragging=false,lastX=0,lastY=0,startX=0,startY=0,scale=1,elapsed=0;
+ let points=[],snow=[],wishFlash=0,sequenceStart=0,sequenceActive=false;
+ const greeting=document.querySelector('.p3d-greeting');
+ const SEQ_EXPLODE=1900,SEQ_HOLD=2100,SEQ_RETURN=2700,SEQ_TOTAL=SEQ_EXPLODE+SEQ_HOLD+SEQ_RETURN;
+ const colors=['#b8f4d5','#65dca7','#e8c46d','#fff0b5','#e96c72','#83d8e9','#d8b7ff'];
+ const rand=(a,b)=>a+Math.random()*(b-a);
+ function makeTree(){
+   points=[];
+   // 树冠粒子：由多个深度层构成立体锥形
+   for(let i=0;i<2300;i++){
+     const t=Math.random(),y=270-t*570,rad=(1-t)*205+5,theta=Math.random()*Math.PI*2;
+     const r=rad*Math.sqrt(Math.random());
+     points.push({x:Math.cos(theta)*r,z:Math.sin(theta)*r,y,c:colors[Math.random()<.62?0:Math.floor(rand(1,colors.length))],size:rand(.65,2.35),phase:rand(0,Math.PI*2),tw:rand(.7,2.4),kind:'leaf'});
+   }
+   // 螺旋金色灯带
+   for(let i=0;i<430;i++){
+     const t=i/429,y=260-t*550,rad=(1-t)*208+8,theta=t*Math.PI*2*8;
+     points.push({x:Math.cos(theta)*rad,z:Math.sin(theta)*rad,y,c:i%5===0?'#fff5c6':'#f4c85f',size:rand(1.2,2.5),phase:rand(0,6),tw:2.8,kind:'garland'});
+   }
+   // 彩色球形装饰
+   for(let i=0;i<58;i++){
+     const t=rand(.12,.94),y=270-t*570,rad=(1-t)*205+5,theta=rand(0,Math.PI*2),r=rad*rand(.76,.98);
+     points.push({x:Math.cos(theta)*r,z:Math.sin(theta)*r,y,c:['#f05f63','#f4d16c','#73d8c1','#8bc8f5'][i%4],size:rand(3.2,5.2),phase:rand(0,6),tw:1.4,kind:'bauble'});
+   }
+   // 树干粒子
+   for(let i=0;i<150;i++)points.push({x:rand(-19,19),z:rand(-19,19),y:rand(255,310),c:'#bd8749',size:rand(1,2.2),phase:rand(0,6),tw:1,kind:'trunk'});
+   // 为每个粒子预先生成稳定的爆散方向，确保散开与归位过程连续。
+   for(const p of points){const a=rand(0,Math.PI*2),u=rand(-1,1),h=Math.sqrt(1-u*u);p.bx=Math.cos(a)*h;p.by=u;p.bz=Math.sin(a)*h;p.bdist=rand(190,470);p.spin=rand(-1,1);}
+   snow=Array.from({length:115},()=>({x:rand(-.55,.55),y:Math.random(),z:rand(-.4,.4),v:rand(.0005,.0018),r:rand(.5,1.8),a:rand(.2,.8)}));
+ }
+ function resize(){dpr=Math.min(window.devicePixelRatio||1,2);W=window.innerWidth;H=window.innerHeight;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);scale=Math.min(W/560,H/700);}
+ function project(p){
+   // 先绕竖轴旋转，再绕横轴俯仰；pitch 有限幅，避免拖动时把树翻转。
+   const ca=Math.cos(angle),sa=Math.sin(angle),cp=Math.cos(pitch),sp=Math.sin(pitch);
+   const x0=p.x*ca-p.z*sa,z0=p.x*sa+p.z*ca;
+   const y=p.y*cp-z0*sp,z=z0*cp+p.y*sp;
+   const camera=1050,focal=900,den=camera+z;
+   const perspective=focal/den;
+   return {x:W/2+x0*perspective*scale,y:H*.51+(y-5)*perspective*scale,z,depth:perspective,size:p.size*perspective*scale};
+ }
+ function drawStar(x,y,r){ctx.save();ctx.translate(x,y);ctx.rotate(elapsed*.00025);ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.43:r;ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}ctx.closePath();ctx.fillStyle='#fff2ad';ctx.shadowColor='#ffe28a';ctx.shadowBlur=28;ctx.fill();ctx.restore()}
+ function triggerSequence(){if(!view.classList.contains('active')||sequenceActive)return;sequenceActive=true;sequenceStart=performance.now();if(greeting)greeting.classList.remove('show');}
+ function easeOut(t){return 1-Math.pow(1-t,3)}
+ function easeInOut(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
+ function getBurstAmount(now){if(!sequenceActive)return 0;const t=now-sequenceStart;if(t<SEQ_EXPLODE)return easeOut(Math.max(0,t/SEQ_EXPLODE));if(t<SEQ_EXPLODE+SEQ_HOLD)return 1;if(t<SEQ_TOTAL)return 1-easeInOut((t-SEQ_EXPLODE-SEQ_HOLD)/SEQ_RETURN);sequenceActive=false;if(greeting)greeting.classList.remove('show');return 0;}
+ function render(now){raf=requestAnimationFrame(render);const dt=Math.min(40,now-(elapsed||now));elapsed=now;if(!view.classList.contains('active'))return;
+   if(autoRotate&&!dragging)angle+=dt*.00022;
+   ctx.clearRect(0,0,W,H);
+   // 背景星点
+   for(let i=0;i<75;i++){const x=(i*137.51)%W,y=(i*83.17)%H,alpha=.16+.35*(.5+.5*Math.sin(now*.001+i));ctx.fillStyle=`rgba(220,238,255,${alpha})`;ctx.fillRect(x,y,1.1,1.1)}
+   // 地面光环
+   const gx=W/2,gy=H*.83;ctx.save();ctx.translate(gx,gy);ctx.scale(1,.25);const grd=ctx.createRadialGradient(0,0,4,0,0,Math.min(W*.34,220));grd.addColorStop(0,'#d6f5d788');grd.addColorStop(.4,'#65c7b333');grd.addColorStop(1,'#65c7b300');ctx.fillStyle=grd;ctx.beginPath();ctx.arc(0,0,Math.min(W*.34,220),0,Math.PI*2);ctx.fill();ctx.restore();
+   const burst=getBurstAmount(now),seqTime=sequenceActive?now-sequenceStart:0;
+   const greetingOn=sequenceActive&&seqTime>SEQ_EXPLODE+120&&seqTime<SEQ_EXPLODE+SEQ_HOLD+220;
+   if(greeting&&greeting.classList.contains('show')!==greetingOn)greeting.classList.toggle('show',greetingOn);
+   const sorted=points.map((p,i)=>{let v=p;if(burst>0){const spin=burst*(1.5+p.spin*.65),ca=Math.cos(spin),sa=Math.sin(spin),rx=p.x*ca-p.z*sa,rz=p.x*sa+p.z*ca,dist=p.bdist*burst;v={...p,x:rx+p.bx*dist,y:p.y+p.by*dist,z:rz+p.bz*dist};}return {p,q:project(v)};}).sort((a,b)=>a.q.z-b.q.z);
+   for(const {p,q} of sorted){const tw=paused?1:.58+.42*Math.sin(now*.001*p.tw+p.phase),alpha=p.kind==='bauble'?.98:.45+.5*tw;ctx.globalAlpha=alpha;ctx.fillStyle=p.c;ctx.shadowColor=p.c;ctx.shadowBlur=p.kind==='garland'?11: p.kind==='bauble'?15:5;ctx.beginPath();ctx.arc(q.x,q.y,Math.max(.45,q.size*(p.kind==='bauble'?1:.8+.25*tw)),0,Math.PI*2);ctx.fill();}
+   ctx.globalAlpha=1;ctx.shadowBlur=0;
+   if(burst<.28){const top=project({x:0,z:0,y:-308,size:1});ctx.globalAlpha=1-burst/.28;drawStar(top.x,top.y-7,Math.max(9,15*scale));ctx.globalAlpha=1;}
+   // 飘雪
+   for(const f of snow){if(!paused)f.y+=f.v*dt*1.4;if(f.y>1.05){f.y=-.05;f.x=rand(-.55,.55)}const x=W*(.5+f.x),y=H*f.y;ctx.globalAlpha=f.a;ctx.fillStyle='#e8f7ff';ctx.shadowColor='#c7efff';ctx.shadowBlur=7;ctx.beginPath();ctx.arc(x,y,f.r,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;ctx.shadowBlur=0;
+   if(wishFlash>0){ctx.globalAlpha=wishFlash/60;ctx.strokeStyle='#ffe7a0';ctx.lineWidth=2;ctx.beginPath();ctx.arc(W/2,H*.5,Math.max(20,(60-wishFlash)*5),0,Math.PI*2);ctx.stroke();wishFlash-=1;ctx.globalAlpha=1;}
+ }
+ function openParticleTree(){view.classList.add('active');view.setAttribute('aria-hidden','false');document.getElementById('returnPark').style.display='none';sequenceActive=false;if(greeting)greeting.classList.remove('show');resize();if(!points.length)makeTree();if(!raf)raf=requestAnimationFrame(render);}
+ function closeParticleTree(){view.classList.remove('active');view.setAttribute('aria-hidden','true');sequenceActive=false;if(greeting)greeting.classList.remove('show');}
+ $('particleTreeBack').addEventListener('click',()=>{closeParticleTree();const hub=document.getElementById('parkHub'),scene=document.getElementById('parkScene');if(hub)hub.hidden=false;if(scene)scene.hidden=true;});
+ view.addEventListener('click',e=>{if(e.target.closest('button'))return;triggerSequence();});
+ $('p3dRotate').addEventListener('click',e=>{autoRotate=!autoRotate;e.currentTarget.textContent=autoRotate?'⟳ 自动旋转：开':'⟳ 自动旋转：关'});
+ $('p3dPause').addEventListener('click',e=>{paused=!paused;e.currentTarget.textContent=paused?'▶ 恢复光点':'Ⅱ 暂停光点'});
+ $('p3dWish').addEventListener('click',()=>{wishFlash=60;const btn=$('p3dWish');btn.textContent='✦ 星愿已点亮';setTimeout(()=>{if(btn.isConnected)btn.textContent='✦ 点亮星愿'},1600)});
+ canvas.addEventListener('pointerdown',e=>{dragging=true;lastX=startX=e.clientX;lastY=startY=e.clientY;canvas.setPointerCapture?.(e.pointerId)});
+ canvas.addEventListener('pointermove',e=>{if(!dragging)return;angle+=(e.clientX-lastX)*.008;pitch=Math.max(-.72,Math.min(.72,pitch+(e.clientY-lastY)*.006));lastX=e.clientX;lastY=e.clientY});
+ const stopDrag=()=>{if(dragging&&Math.hypot(lastX-startX,lastY-startY)<9)wishFlash=60;dragging=false};canvas.addEventListener('pointerup',stopDrag);canvas.addEventListener('pointercancel',stopDrag);
+ window.addEventListener('resize',resize);window.addEventListener('keydown',e=>{if(e.key==='Escape'&&view.classList.contains('active'))closeParticleTree()});
+ window.openParticleTree=openParticleTree;
 })();
 </script>
 
